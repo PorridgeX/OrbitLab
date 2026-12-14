@@ -4,16 +4,23 @@ Orbit Lab 是本地 Simai 谱面播放器和模拟输入实验环境，支持自
 
 ## 在 Windows 上运行
 
-安装 Python 3.12 和 Edge 或 Chrome。在项目根目录打开 PowerShell，首次运行需要联网安装依赖。
+需要 Python 3.12 和 Edge 或 Chrome。克隆后直接双击 **OrbitLab.cmd**：首次运行会自动创建 `.venv` 并安装依赖（只需联网一次），之后完全离线。
+
+```powershell
+git clone https://github.com/PorridgeX/OrbitLab.git
+cd OrbitLab
+.\OrbitLab.cmd
+```
+
+也可以手动建环境，效果相同：
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe fetch_renderer.py
 .\OrbitLab.cmd
 ```
 
-`fetch_renderer.py` 从固定版本的 OrbitChart 下载 12 个文件到 `research/oc`，逐一核对 `player/modules.json` 中的 SHA-256。以后可离线双击 **OrbitLab.cmd**。
+OrbitChart 的 12 个渲染依赖（`research/oc`）已随仓库提交，不需要单独下载。`.\.venv\Scripts\python.exe fetch_renderer.py` 仍可用于校验这些文件与 `player/modules.json` 中的 SHA-256，缺失或损坏时会从固定提交重新下载。
 
 双击启动器进入首页。按 **Enter** 进入曲库，**F2** 导入谱面。「最近打开」保存最近 12 张谱面，每页 3 张，同一首的不同难度单独记录。点卡片打开对应难度。切换到「随机推荐」可换一组曲目。没有外部谱面时可选内置练习谱 Pulse Circuit。将谱面文件拖到启动器上会直接打开该谱面。
 
@@ -147,7 +154,7 @@ print(env.achievement, env.counts)
 - `advance(t, held)` 先按上一状态积分至绝对时间 t，再替换按压集合。省略 held 会维持原状态，空集合表示全松。返回新判定。不要把相对步长当作绝对时间。结果包含音符 id、判定时刻、头部或终点偏差、长按覆盖率、基础分和额外分。MISS 没有输入偏差时为 None。
 - 结构观测包含当前 ms、held、combo、achievement 和未来 1400 ms 内或仍活跃的 notes。每个对象包含类型、区域、相对头尾时间、头部判定索引、BREAK / EX、滑条分支 path、各分支游标 cursor、相对启动时间 start、目标 target 和建议经过时间 marks。竖线连接同一检查点的可选区。除 ms 外这些时间均为距离当前时刻的毫秒。可用 env.observe(horizon=800) 缩短视野。
 - [agent_example.py](agent_example.py) 是读取上述提示的规则策略，未训练模型。纯视觉实验可在循环外创建 `from orbit.pixels import Pixels` 和 `camera = Pixels(256)`，循环内用 `camera.capture(env)` 取得 RGB 行优先字节，形状为 (256,256,3)。只向策略传图像，避免泄漏结构化谱面和真值。
-- 读取 [MECHANICS.md](MECHANICS.md) 了解时间窗、源码位置、计分及近似项。MajdataPlay 来源只用于机制分析。OrbitChart 依赖存放在 research/oc，不随 Git 工程跟踪。
+- 读取 [MECHANICS.md](MECHANICS.md) 了解时间窗、源码位置、计分及近似项。MajdataPlay 来源只用于机制分析。OrbitChart 依赖固定在 `research/oc`（上游提交 `be39fdc`，12 个文件），随仓库一起分发，其中 `svg/` 子目录为 MIT 许可。
 
 ### 用播放器取视觉观测
 

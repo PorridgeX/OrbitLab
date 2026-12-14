@@ -1,4 +1,8 @@
-"""Restore missing, pinned OrbitChart source dependencies for local use."""
+"""Verify the bundled pinned OrbitChart sources, restoring any missing or damaged file.
+
+The 12 modules in research/oc ship with the repo, so a fresh clone runs offline.
+Run this script only to re-check them or to repair a file that went missing.
+"""
 
 import hashlib
 import json

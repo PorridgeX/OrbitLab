@@ -21,7 +21,11 @@ Thumbs.db
 .DS_Store
 
 # Local downloads, preferences and QA output
-/research/
+# research/oc holds the pinned OrbitChart modules and ships with the repo
+/research/*
+!/research/oc/
+!/research/oc/**
+/research/oc/**/__pycache__/
 /backups/
 /player-settings.json
 /player-recent.json
