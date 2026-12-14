@@ -1,0 +1,43 @@
+# Python and local tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+*.log
+Thumbs.db
+.DS_Store
+
+# Local downloads, preferences and QA output
+/research/
+/backups/
+/player-settings.json
+/player-recent.json
+/library-index.json
+/*.png
+/*.mp4
+/*.wav
+/*.zip
+
+# Keep only the bundled practice chart and its test replay
+/charts/*
+!/charts/Pulse.txt
+/replays/*
+!/replays/sample.json
+
+# Personal skins and audio stay on the local machine
+/skins/
+/sfx/*
+!/sfx/README.md

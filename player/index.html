@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Orbit Lab · OrbitChart 播放器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="client.css">
+<link rel="stylesheet" href="landing.css">
+<script defer src="approach.js"></script>
+<script defer src="touch.js"></script>
+<script defer src="sensors.js"></script>
+<script defer src="hands.js"></script>
+<script defer src="effects.js"></script>
+<script defer src="skin.js"></script>
+<script defer src="render.js"></script>
+<script defer src="hitsounds.js"></script>
+<script defer src="hits.js"></script>
+<script defer src="library.js"></script>
+<script defer src="landing.js"></script>
+<script defer src="client.js"></script>
+</head>
+<body>
+<article class="preview card" id="previewCard" data-starting>
+ <section id="landing" aria-label="Orbit Lab 首页" hidden>
+  <div id="solarArt" aria-hidden="true"></div>
+  <div class="startShell">
+   <header class="startHead">
+    <div class="startIdentity">
+     <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><ellipse cx="18" cy="18" rx="19.5" ry="6.1" transform="rotate(-36 18 18)"/><circle cx="18" cy="18" r="3" fill="currentColor" stroke="none"/></svg>
+     <span>本地曲库</span><strong id="localCount"></strong>
+    </div>
+    <div class="startTools">
+     <button id="startSettings">设置</button>
+     <button id="startExpand" aria-label="全屏" title="全屏 (F11)"></button>
+    </div>
+   </header>
+   <div class="startHero">
+    <div class="eyebrow"><svg viewBox="0 0 36 24"><path d="M2 10v4m5-8v12m5-16v20m5-16v12m5-9v6m5-10v14m5-10v6"/></svg>RHYTHM PLAYER</div>
+    <h1>Orbit <em>Lab</em></h1>
+    <div class="startActions">
+     <button id="startLibrary"><svg viewBox="0 0 24 24"><path d="M3 5h17M3 10h11M3 15h7M19 18v-7l3-1"/><ellipse cx="16" cy="18" rx="3" ry="2.5"/></svg>进入曲库<svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+     <button id="startImport">导入谱面</button>
+    </div>
+   </div>
+   <section class="quick">
+    <div class="quickTitle">
+     <div class="homeTabs" role="group" aria-label="首页谱面">
+      <button id="recentTab" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5v5h5m-5 0a9 9 0 1 1 2 8m7-11v5l3 2"/></svg>最近打开<span id="recentCount"></span></button>
+      <button id="discoverTab" aria-pressed="true">随机推荐</button>
+     </div>
+     <div id="recentNav" hidden>
+      <button id="olderBack" aria-label="上一页" title="上一页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <span id="recentPage" aria-live="polite"></span>
+      <button id="olderNext" aria-label="下一页" title="下一页"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+     </div>
+     <button id="shuffle"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4l2 3m0-5v5h-5m5 5a8 8 0 0 1-14 4l-2-3m0 5v-5h5"/></svg>换一组</button>
+    </div>
+    <div id="quickSongs"></div>
+   </section>
+  </div>
+ </section>
+ <header id="top">
+  <div class="leftTools">
+   <button class="brand" id="toStart" title="返回首页" aria-label="返回首页"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><ellipse cx="16" cy="16" rx="16" ry="5.6" transform="rotate(-36 16 16)"/><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"/></svg><span>Orbit Lab</span></button>
+   <button id="open" title="导入谱面 (F2)" aria-label="导入谱面"><svg viewBox="0 0 24 24"><path d="M3 8V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v2M3 20h16l3-9H5l-2 9V8"/></svg><span>导入谱面</span></button>
+   <div class="menuWrap">
+    <button id="replays" aria-expanded="false" aria-controls="menu" title="回放" aria-label="回放"><svg viewBox="0 0 24 24"><path d="M3 4v5h5M3.6 9a9 9 0 1 1 0 6M12 7v5l3 2"/></svg><span>回放</span><svg viewBox="0 0 24 24" class="chev"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="menu" hidden><button id="replay">打开回放<kbd>F3</kbd></button><button id="save">保存回放<kbd>F4</kbd></button></div>
+   </div>
+  </div>
+  <div id="modes" role="group" aria-label="游玩模式">
+   <button id="auto" aria-pressed="true" title="自动演示 (Tab)"><svg viewBox="0 0 24 24"><path d="M12 2v4M7 6h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3ZM2 12v3m20-3v3M9 12v2m6-2v2"/></svg>自动</button>
+   <button id="manual" aria-pressed="false" title="手动游玩 (Tab)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M9 15h6"/></svg>手动</button>
+   <span id="replayMode" hidden>回放中</span>
+  </div>
+  <div class="rightTools">
+   <button id="settings" title="设置" aria-label="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="m10 2-.6 2.5-2 .9L5 4.3 2.9 8l1.9 1.7v4.6L2.9 16 5 19.7l2.4-1.1 2 .9L10 22h4l.6-2.5 2-.9 2.4 1.1 2.1-3.7-1.9-1.7V9.7L21.1 8 19 4.3l-2.4 1.1-2-.9L14 2Z"/></svg><span>设置</span></button>
+   <button id="expand" title="全屏 (F11)" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+  </div>
+ </header>
+ <div class="fieldLayout">
+  <div id="stage" tabindex="-1">
+   <img id="ambient" hidden alt="">
+   <div id="wing" hidden>
+    <div class="wingCover"><img id="wingArt" alt="" hidden><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><ellipse cx="16" cy="16" rx="16" ry="5.6" transform="rotate(-36 16 16)"/></svg></div>
+    <strong id="wingTitle"></strong><div id="wingArtist"></div>
+    <div id="wingLevel"></div>
+    <progress id="wingProgress" max="1" value="0"></progress>
+    <div class="wingMeta"><time id="wingTime"></time><span id="wingBpm"></span></div>
+   </div>
+   <canvas id="ring" aria-label="圆盘播放区"></canvas>
+   <div id="stageInfo"><span id="stageState">正在连接</span><span id="mode">自动</span><span><b id="bpm"></b> BPM</span></div>
+   <div id="keyGuide" hidden>外键　1 2 3 4 5 6 7 8<br>A　J K L ; A S D F<br>B　U I O P Q W E R<br>C　空格<br>D / E　Shift + A / B 排<br>重来　Home<br>单帧　.<br>切换模式　Tab<br>开关声音　M<br>调整流速　− / +<br>退出全屏　Esc</div>
+  </div>
+  <aside class="stageScore">
+   <span>达成率</span><output id="achievementValue">0.0000%</output>
+   <dl id="noteCounts"></dl><dl id="handGrades"></dl><output id="delta"></output>
+  </aside>
+  <div id="scanHint" hidden></div>
+ </div>
+ <div id="notice" role="status" hidden></div>
+ <footer id="bar">
+  <div id="track">
+   <div id="cover"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg><img id="art" hidden alt=""></div>
+   <div class="metadata"><strong id="title">Orbit Lab</strong><div id="artist"></div>
+    <div class="details"><select id="difficulty" aria-label="难度"></select><span id="designer"></span></div>
+   </div>
+  </div>
+  <div class="centerTools">
+   <div class="transport">
+    <button id="backHalf" class="stepTime" aria-label="后退 0.5 秒" title="后退 0.5 秒"><svg viewBox="0 0 24 24"><path d="m11 6-6 6 6 6m7-12-6 6 6 6"/></svg>−0.5s</button>
+    <button id="prev" aria-label="上一首" title="上一首"><svg viewBox="0 0 24 24" class="solid"><path d="M4 4h2.5v16H4zM20 4 8 12l12 8z"/></svg></button>
+    <button id="home" aria-label="从头播放" title="从头播放 (Home)"><svg viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1.5 7"/></svg></button>
+    <button id="play" aria-label="播放" title="播放 (Enter)"><svg viewBox="0 0 24 24" class="solid" id="playIcon"><path d="M6 4.5Q6 3 7.5 3.8l13 7.4q1.3.8 0 1.6l-13 7.4Q6 21 6 19.5Z"/></svg><svg viewBox="0 0 24 24" class="solid" id="pauseIcon" hidden><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button>
+    <button id="stop" aria-label="停止" title="停止并归零"><svg viewBox="0 0 24 24" class="solid"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/></svg></button>
+    <button id="next" aria-label="下一首" title="下一首"><svg viewBox="0 0 24 24" class="solid"><path d="M17.5 4H20v16h-2.5zM4 4l12 8-12 8z"/></svg></button>
+    <button id="aheadHalf" class="stepTime" aria-label="前进 0.5 秒" title="前进 0.5 秒">+0.5s<svg viewBox="0 0 24 24"><path d="m6 6 6 6-6 6m7-12 6 6-6 6"/></svg></button>
+   </div>
+   <div id="progress"><time id="clock">00:00</time><canvas id="density" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0"></canvas><time id="total">00:00</time></div>
+  </div>
+  <div class="endTools">
+   <div class="sliders">
+   <button id="mute" title="静音 (M)" aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="loud" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path id="silent" hidden d="m16 10 5 5m0-5-5 5"/></svg></button>
+   <input id="volume" type="range" min="0" max="100" value="80" aria-label="音乐音量">
+   <button id="normalSpeed" title="恢复 1× 播放速度" aria-label="恢复原速">1.00×</button>
+   <input id="speed" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="播放倍速" title="播放倍速">
+   </div>
+   <button id="library" aria-haspopup="dialog" title="打开曲库 (Ctrl+F)"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 10h11M3 15h8M19 18v-7l3-1"/><ellipse cx="16" cy="18" rx="3" ry="2.5"/></svg>曲库 <span id="count"></span></button>
+  </div>
+ </footer>
+ <dialog id="picker" aria-labelledby="pickerTitle">
+  <header class="pickHeader">
+   <h2 id="pickerTitle">曲库</h2><span id="matches" role="status"></span>
+   <button id="refreshLibrary" title="重新扫描曲库中的新增、修改和删除" aria-label="刷新曲库"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4l2 3m0-5v5h-5m5 5a8 8 0 0 1-14 4l-2-3m0 5v-5h5"/></svg><span>刷新曲库</span></button>
+   <button id="closeLibrary" aria-label="关闭曲库" title="关闭 (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </header>
+  <div class="filters">
+   <label class="query"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><input id="songQuery" aria-label="搜索曲库" type="search" autocomplete="off" placeholder="搜索曲名、作者、谱师或文件夹" autofocus></label>
+   <select id="tier" aria-label="难度"></select>
+   <select id="rating" aria-label="等级"></select>
+   <select id="version" aria-label="版本" title="按谱面版本筛选"></select>
+   <select id="order" aria-label="排序">
+    <option value="title">曲名排序</option><option value="new">最近添加</option><option value="version">版本从新到旧</option>
+    <option value="desc" selected>等级从高到低</option><option value="asc">等级从低到高</option>
+   </select>
+  </div>
+  <div class="foldBar">
+   <button id="lowerTiers" aria-expanded="false" aria-controls="tier songList"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>EXPERT 及以下</button>
+   <button id="lowerRatings" aria-expanded="false" aria-controls="rating songList"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>12 及以下</button>
+   <button id="toggleGroups">全部展开</button>
+  </div>
+  <div id="songList"></div>
+  <footer class="pickFoot"><span id="libraryStatus" role="status"></span><button id="clearFilters">重置筛选</button></footer>
+ </dialog>
+ <dialog id="prefs" aria-labelledby="settingsTitle">
+  <div class="prefHead"><h2 id="settingsTitle">设置</h2><button id="closePrefs" aria-label="关闭设置" title="关闭 (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+  <div class="prefBody">
+   <h3>声音与同步</h3>
+   <label><span>开场预备拍 <small id="beatCount"></small></span><input type="checkbox" id="countIn" role="switch" checked></label>
+   <label>击打音效<input type="checkbox" id="sfx" role="switch" checked></label>
+   <label>音效方案<select id="soundPack"><option value="classic">OrbitChart 经典</option><option value="majdata">Majdata</option></select></label>
+   <details id="noteMix">
+    <summary>Note 音量<span id="mixLevel"></span></summary>
+    <div class="rangeRow"><label for="noteVolume">Note 总音量</label><output id="noteVolumeValue"></output><input type="range" id="noteVolume" min="0" max="150" value="100"></div>
+    <div class="mixHead"><span>分项音量</span><span>点名称开关 · ▶ 试听</span></div>
+    <div id="audition" aria-label="音效开关和分项音量"></div>
+    <p id="soundSource">OrbitChart 混音 · 内置合成音色</p>
+   </details>
+   <div class="offsetRow"><label for="audioOffset">音押偏移 · A</label><div><button data-delta="-1" aria-label="音押减一">−</button><input type="number" id="audioOffset" min="-300" max="300" step="1" value="0"><span>ms</span><button data-delta="1" aria-label="音押加一">+</button></div></div>
+   <p>正值让谱面和打击音相对音乐延后。音乐听起来偏慢时调大。</p>
+   <div class="offsetRow"><label for="judgeOffset">目押偏移 · B</label><div><button data-delta="-1" aria-label="目押减一">−</button><input type="number" id="judgeOffset" min="-300" max="300" step="1" value="0"><span>ms</span><button data-delta="1" aria-label="目押加一">+</button></div></div>
+   <p>只调整手动判定。经常 LATE 时调大，经常 FAST 时调小。</p>
+   <h3>音符</h3>
+   <div class="rangeRow"><label for="flow">音符流速</label><output id="flowValue"></output><input type="range" id="flow" min="1" max="10.25" step=".25" value="8"></div>
+   <label>Touch 流速<select id="touch"><option value="0">跟随音符</option></select></label>
+   <label>音符大小<select id="size"></select></label>
+   <label>星头旋转<input type="checkbox" id="rotate" role="switch" checked></label>
+   <h3>画面</h3>
+   <label>音符皮肤<select id="skin"><option value="classic">经典</option><option value="vector">OrbitChart 原绘</option></select></label>
+   <label>命中特效<select id="effects"><option value="visual">Visual Maimai</option><option value="vector">OrbitChart 原绘</option></select></label>
+   <label>判定文字<input type="checkbox" id="judgeText" role="switch"></label>
+   <p id="gpuName" hidden></p>
+   <div class="rangeRow"><label for="brightness">曲绘亮度</label><output id="brightnessValue"></output><input id="brightness" type="range" min="0" max="100" value="15"></div>
+   <label>中央显示<select id="center"><option value="combo">连击数</option><option value="up">达成率（0% 起递增）</option><option value="down">达成率（101% 起递减）</option><option value="off">关闭</option></select></label>
+   <label>判定分区<input type="checkbox" id="zones" role="switch"></label>
+   <label>分区编号<input type="checkbox" id="labels" role="switch" disabled></label>
+   <label>键位提示 · F1<input type="checkbox" id="keys" role="switch"></label>
+
+  </div>
+  <div class="prefFoot"><button id="defaults">恢复默认设置</button><span id="saveStatus" role="status"></span><button id="done">保存并关闭</button></div>
+ </dialog>
+</article>
+</body></html>

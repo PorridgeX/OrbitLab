@@ -1,0 +1,1486 @@
+{
+ "format": 1,
+ "chart": "59653e3b5bd1d7cf672b5d0a2af59ac21b107a4883577669f9fcef3cb17c16fd",
+ "level": "2",
+ "skip": true,
+ "actions": [
+  [
+   800.0,
+   [
+    "K1"
+   ]
+  ],
+  [
+   832.0,
+   []
+  ],
+  [
+   1300.0,
+   [
+    "K8"
+   ]
+  ],
+  [
+   1332.0,
+   []
+  ],
+  [
+   1800.0,
+   [
+    "K2",
+    "K7"
+   ]
+  ],
+  [
+   1832.0,
+   []
+  ],
+  [
+   2300.0,
+   [
+    "K3",
+    "K6"
+   ]
+  ],
+  [
+   2332.0,
+   []
+  ],
+  [
+   2800.0,
+   [
+    "K4"
+   ]
+  ],
+  [
+   3800.0,
+   [
+    "K5"
+   ]
+  ],
+  [
+   4800.0,
+   [
+    "K8"
+   ]
+  ],
+  [
+   4832.0,
+   []
+  ],
+  [
+   5050.0,
+   [
+    "K1"
+   ]
+  ],
+  [
+   5082.0,
+   []
+  ],
+  [
+   5300.0,
+   [
+    "K7"
+   ]
+  ],
+  [
+   5332.0,
+   []
+  ],
+  [
+   5550.0,
+   [
+    "K2"
+   ]
+  ],
+  [
+   5582.0,
+   []
+  ],
+  [
+   5800.0,
+   [
+    "K6"
+   ]
+  ],
+  [
+   5832.0,
+   []
+  ],
+  [
+   6050.0,
+   [
+    "K3"
+   ]
+  ],
+  [
+   6082.0,
+   []
+  ],
+  [
+   6300.0,
+   [
+    "K5"
+   ]
+  ],
+  [
+   6332.0,
+   []
+  ],
+  [
+   6550.0,
+   [
+    "K4"
+   ]
+  ],
+  [
+   6582.0,
+   []
+  ],
+  [
+   6800.0,
+   [
+    "K1",
+    "K8"
+   ]
+  ],
+  [
+   6832.0,
+   []
+  ],
+  [
+   7800.0,
+   [
+    "B2",
+    "B7"
+   ]
+  ],
+  [
+   7832.0,
+   []
+  ],
+  [
+   8300.0,
+   [
+    "C"
+   ]
+  ],
+  [
+   8332.0,
+   []
+  ],
+  [
+   8800.0,
+   [
+    "K1"
+   ]
+  ],
+  [
+   8832.0,
+   []
+  ],
+  [
+   9300.0,
+   [
+    "A1"
+   ]
+  ],
+  [
+   9512.0,
+   [
+    "B1"
+   ]
+  ],
+  [
+   9724.0,
+   [
+    "C"
+   ]
+  ],
+  [
+   9936.0,
+   [
+    "B5"
+   ]
+  ],
+  [
+   10148.0,
+   [
+    "A5"
+   ]
+  ],
+  [
+   10184.0,
+   []
+  ],
+  [
+   10800.0,
+   [
+    "K8"
+   ]
+  ],
+  [
+   10832.0,
+   []
+  ],
+  [
+   11300.0,
+   [
+    "A8"
+   ]
+  ],
+  [
+   11512.0,
+   [
+    "B8"
+   ]
+  ],
+  [
+   11724.0,
+   [
+    "C"
+   ]
+  ],
+  [
+   11936.0,
+   [
+    "B4"
+   ]
+  ],
+  [
+   12148.0,
+   [
+    "A4"
+   ]
+  ],
+  [
+   12184.0,
+   []
+  ],
+  [
+   12800.0,
+   [
+    "K1"
+   ]
+  ],
+  [
+   12832.0,
+   []
+  ],
+  [
+   13300.0,
+   [
+    "A1"
+   ]
+  ],
+  [
+   13581.666666666666,
+   [
+    "A2"
+   ]
+  ],
+  [
+   13863.333333333334,
+   [
+    "A3"
+   ]
+  ],
+  [
+   14145.0,
+   [
+    "A4"
+   ]
+  ],
+  [
+   14181.0,
+   []
+  ],
+  [
+   14800.0,
+   [
+    "K8"
+   ]
+  ],
+  [
+   14832.0,
+   []
+  ],
+  [
+   15300.0,
+   [
+    "A8"
+   ]
+  ],
+  [
+   15581.666666666666,
+   [
+    "A7"
+   ]
+  ],
+  [
+   15863.333333333334,
+   [
+    "A6"
+   ]
+  ],
+  [
+   16145.0,
+   [
+    "A5"
+   ]
+  ],
+  [
+   16181.0,
+   []
+  ],
+  [
+   16800.0,
+   [
+    "B1"
+   ]
+  ],
+  [
+   16832.0,
+   []
+  ],
+  [
+   17300.0,
+   [
+    "B2"
+   ]
+  ],
+  [
+   17332.0,
+   []
+  ],
+  [
+   17800.0,
+   [
+    "C"
+   ]
+  ],
+  [
+   17832.0,
+   []
+  ],
+  [
+   18300.0,
+   [
+    "B6",
+    "B7",
+    "B8"
+   ]
+  ],
+  [
+   18332.0,
+   []
+  ],
+  [
+   18800.0,
+   [
+    "C"
+   ]
+  ],
+  [
+   19800.0,
+   []
+  ],
+  [
+   20300.0,
+   [
+    "A1",
+    "D1",
+    "E1"
+   ]
+  ],
+  [
+   20332.0,
+   []
+  ],
+  [
+   20800.0,
+   [
+    "K4"
+   ]
+  ],
+  [
+   20832.0,
+   []
+  ],
+  [
+   21050.0,
+   [
+    "K5"
+   ]
+  ],
+  [
+   21082.0,
+   []
+  ],
+  [
+   21300.0,
+   [
+    "K3"
+   ]
+  ],
+  [
+   21332.0,
+   []
+  ],
+  [
+   21550.0,
+   [
+    "K6"
+   ]
+  ],
+  [
+   21582.0,
+   []
+  ],
+  [
+   21800.0,
+   [
+    "K2"
+   ]
+  ],
+  [
+   21832.0,
+   []
+  ],
+  [
+   22050.0,
+   [
+    "K7"
+   ]
+  ],
+  [
+   22082.0,
+   []
+  ],
+  [
+   22300.0,
+   [
+    "K1"
+   ]
+  ],
+  [
+   22332.0,
+   []
+  ],
+  [
+   22550.0,
+   [
+    "K8"
+   ]
+  ],
+  [
+   22582.0,
+   []
+  ],
+  [
+   22800.0,
+   [
+    "K1",
+    "K8"
+   ]
+  ],
+  [
+   22832.0,
+   []
+  ],
+  [
+   23300.0,
+   [
+    "K3",
+    "K6"
+   ]
+  ],
+  [
+   23332.0,
+   []
+  ],
+  [
+   23800.0,
+   [
+    "K4",
+    "K5"
+   ]
+  ],
+  [
+   23832.0,
+   []
+  ],
+  [
+   24800.0,
+   [
+    "K1"
+   ]
+  ],
+  [
+   24832.0,
+   []
+  ],
+  [
+   25216.666666666668,
+   [
+    "A1"
+   ]
+  ],
+  [
+   25392.083333333336,
+   [
+    "B1"
+   ]
+  ],
+  [
+   25567.5,
+   [
+    "C"
+   ]
+  ],
+  [
+   25742.916666666668,
+   [
+    "B6"
+   ]
+  ],
+  [
+   25918.333333333336,
+   [
+    "A6"
+   ]
+  ],
+  [
+   25954.333333333336,
+   []
+  ],
+  [
+   26466.666667,
+   [
+    "K7"
+   ]
+  ],
+  [
+   26498.666667,
+   []
+  ],
+  [
+   26883.33333366667,
+   [
+    "A7"
+   ]
+  ],
+  [
+   27202.916667000005,
+   [
+    "A8"
+   ]
+  ],
+  [
+   27522.500000333337,
+   [
+    "A1"
+   ]
+  ],
+  [
+   27558.500000333337,
+   []
+  ],
+  [
+   28133.333333,
+   [
+    "K1"
+   ]
+  ],
+  [
+   28165.333333,
+   []
+  ],
+  [
+   28549.999999666667,
+   [
+    "A1"
+   ]
+  ],
+  [
+   28782.53611077778,
+   [
+    "B1",
+    "B2",
+    "B8"
+   ]
+  ],
+  [
+   29015.072221888888,
+   [
+    "B3",
+    "B7",
+    "C"
+   ]
+  ],
+  [
+   29247.608333,
+   [
+    "A4",
+    "A5",
+    "A6"
+   ]
+  ],
+  [
+   29283.608333,
+   []
+  ],
+  [
+   29800.0,
+   [
+    "K4",
+    "K5"
+   ]
+  ],
+  [
+   29832.0,
+   []
+  ],
+  [
+   30216.666667,
+   [
+    "K3",
+    "K6"
+   ]
+  ],
+  [
+   30248.666667,
+   []
+  ],
+  [
+   30633.333333,
+   [
+    "K2",
+    "K7"
+   ]
+  ],
+  [
+   30665.333333,
+   []
+  ],
+  [
+   31050.0,
+   [
+    "K1",
+    "K8"
+   ]
+  ],
+  [
+   31082.0,
+   []
+  ]
+ ],
+ "until": 31450.000001,
+ "results": [
+  {
+   "id": 0,
+   "ms": 800.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 1,
+   "ms": 1300.0,
+   "zone": "A8",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 2,
+   "ms": 1800.0,
+   "zone": "A2",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 3,
+   "ms": 1800.0,
+   "zone": "A7",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 4,
+   "ms": 2300.0,
+   "zone": "A3",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 5,
+   "ms": 2300.0,
+   "zone": "A6",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 6,
+   "ms": 3800.0,
+   "zone": "A4",
+   "kind": "hold",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": 1.0,
+   "points": 1000,
+   "bonus": 0
+  },
+  {
+   "id": 7,
+   "ms": 4800.0,
+   "zone": "A5",
+   "kind": "hold",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": 1.0,
+   "points": 1000,
+   "bonus": 0
+  },
+  {
+   "id": 8,
+   "ms": 4800.0,
+   "zone": "A8",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 9,
+   "ms": 5050.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 10,
+   "ms": 5300.0,
+   "zone": "A7",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 11,
+   "ms": 5550.0,
+   "zone": "A2",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 12,
+   "ms": 5800.0,
+   "zone": "A6",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 13,
+   "ms": 6050.0,
+   "zone": "A3",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 14,
+   "ms": 6300.0,
+   "zone": "A5",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 15,
+   "ms": 6550.0,
+   "zone": "A4",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 16,
+   "ms": 6800.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 2500,
+   "bonus": 100
+  },
+  {
+   "id": 17,
+   "ms": 6800.0,
+   "zone": "A8",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 2500,
+   "bonus": 100
+  },
+  {
+   "id": 18,
+   "ms": 7800.0,
+   "zone": "B2",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 19,
+   "ms": 7800.0,
+   "zone": "B7",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 20,
+   "ms": 8300.0,
+   "zone": "C",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 21,
+   "ms": 8800.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 22,
+   "ms": 10148.0,
+   "zone": "A1",
+   "kind": "slide",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 1500,
+   "bonus": 0
+  },
+  {
+   "id": 23,
+   "ms": 10800.0,
+   "zone": "A8",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 24,
+   "ms": 12148.0,
+   "zone": "A8",
+   "kind": "slide",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 1500,
+   "bonus": 0
+  },
+  {
+   "id": 25,
+   "ms": 12800.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 26,
+   "ms": 14145.0,
+   "zone": "A1",
+   "kind": "slide",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 1500,
+   "bonus": 0
+  },
+  {
+   "id": 27,
+   "ms": 14800.0,
+   "zone": "A8",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 28,
+   "ms": 16145.0,
+   "zone": "A8",
+   "kind": "slide",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 1500,
+   "bonus": 0
+  },
+  {
+   "id": 29,
+   "ms": 16800.0,
+   "zone": "B1",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 30,
+   "ms": 17300.0,
+   "zone": "B2",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 31,
+   "ms": 17800.0,
+   "zone": "C",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 32,
+   "ms": 18300.0,
+   "zone": "B6",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 33,
+   "ms": 18300.0,
+   "zone": "B7",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 34,
+   "ms": 18300.0,
+   "zone": "B8",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 35,
+   "ms": 19800.0,
+   "zone": "C",
+   "kind": "touchhold",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": 1.0,
+   "points": 1000,
+   "bonus": 0
+  },
+  {
+   "id": 38,
+   "ms": 20300.0,
+   "zone": "A1",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 36,
+   "ms": 20300.0,
+   "zone": "D1",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 37,
+   "ms": 20300.0,
+   "zone": "E1",
+   "kind": "touch",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 39,
+   "ms": 20800.0,
+   "zone": "A4",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 40,
+   "ms": 21050.0,
+   "zone": "A5",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 41,
+   "ms": 21300.0,
+   "zone": "A3",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 42,
+   "ms": 21550.0,
+   "zone": "A6",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 43,
+   "ms": 21800.0,
+   "zone": "A2",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 44,
+   "ms": 22050.0,
+   "zone": "A7",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 45,
+   "ms": 22300.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 46,
+   "ms": 22550.0,
+   "zone": "A8",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 47,
+   "ms": 22800.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 48,
+   "ms": 22800.0,
+   "zone": "A8",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 49,
+   "ms": 23300.0,
+   "zone": "A3",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 50,
+   "ms": 23300.0,
+   "zone": "A6",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 51,
+   "ms": 23800.0,
+   "zone": "A4",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 52,
+   "ms": 23800.0,
+   "zone": "A5",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 53,
+   "ms": 24800.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 54,
+   "ms": 25918.333333333336,
+   "zone": "A1",
+   "kind": "slide",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 1500,
+   "bonus": 0
+  },
+  {
+   "id": 55,
+   "ms": 26466.666667,
+   "zone": "A7",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 56,
+   "ms": 27522.500000333337,
+   "zone": "A7",
+   "kind": "slide",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 1500,
+   "bonus": 0
+  },
+  {
+   "id": 57,
+   "ms": 28133.333333,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 58,
+   "ms": 29247.608333,
+   "zone": "A1",
+   "kind": "slide",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 1500,
+   "bonus": 0
+  },
+  {
+   "id": 59,
+   "ms": 29800.0,
+   "zone": "A4",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 60,
+   "ms": 29800.0,
+   "zone": "A5",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 61,
+   "ms": 30216.666667,
+   "zone": "A3",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 62,
+   "ms": 30216.666667,
+   "zone": "A6",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 63,
+   "ms": 30633.333333,
+   "zone": "A2",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 64,
+   "ms": 30633.333333,
+   "zone": "A7",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 500,
+   "bonus": 0
+  },
+  {
+   "id": 65,
+   "ms": 31050.0,
+   "zone": "A1",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 2500,
+   "bonus": 100
+  },
+  {
+   "id": 66,
+   "ms": 31050.0,
+   "zone": "A8",
+   "kind": "tap",
+   "grade": "CP",
+   "rank": "CRITICAL",
+   "delta": 0.0,
+   "coverage": null,
+   "points": 2500,
+   "bonus": 100
+  }
+ ]
+}
