@@ -1,3 +1,6 @@
 # OrbitChart modules are pinned by SHA-256 in player/modules.json,
 # so they must be stored and checked out byte-for-byte (no CRLF conversion).
 research/oc/** -text
+
+# Batch launchers must keep CRLF endings on any machine.
+*.cmd text eol=crlf
