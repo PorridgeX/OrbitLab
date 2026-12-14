@@ -204,16 +204,63 @@ const View = (() => {
     });
   }
 
+  // Fallback paths are sampled once per checkpoint, not once per arrow.
+  function approximateSections(branch) {
+    const steps = Math.max(1, branch.length - 1);
+    return Array.from({length:steps + 1}, (_,i) => {
+      const exit = Math.min(1, (i + .5) / steps);
+      return [exit, exit];
+    });
+  }
+
+  function prepareRail(n, sections) {
+    n.sectionMidpoints = [];
+    n.sectionOffsets = [];
+    let start = n.shoot, entered = n.shoot;
+    // Use the actual section interval, including a shared pad spanning two legs.
+    function addSection(exit) {
+      n.sectionMidpoints.push((entered + exit) / 2);
+      entered = exit;
+    }
+    for (let j = 0; j < n.shapes.length; j++) {
+      n.sectionOffsets.push(n.sectionMidpoints.length);
+      const leg = sections[n.shapes[j]];
+      // A chain's shared pad exits just once, on the following leg.
+      for (let k = 0; k < leg.length - 1; k++)
+        addSection(start + n.lengths[j] * leg[k][0]);
+      start += n.lengths[j];
+    }
+    addSection(n.end);
+    // JudgeFeed expresses a cursor in units of legs, including when the
+    // fallback renderer combined several legs into one approximate path.
+    n.sectionsPerLeg = (n.sectionMidpoints.length - 1) / (n.originalLegs ?? n.shapes.length);
+  }
+
+  function clearedSections(n, t, progress) {
+    if (progress) {
+      // Shared Wi-Fi ribs clear only after every lane has passed.
+      let cleared = Infinity;
+      for (const events of progress) {
+        let lo = 0, hi = events.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (events[mid][0] <= t) lo = mid + 1; else hi = mid;
+        }
+        cleared = Math.min(cleared, lo ? events[lo - 1][1] : 0);
+      }
+      return Math.round(cleared * n.sectionsPerLeg);
+    }
+    let lo = 0, hi = n.sectionMidpoints.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (n.sectionMidpoints[mid] <= t) lo = mid + 1; else hi = mid;
+    }
+    return lo;
+  }
+
   function collectSlide(n, chart, t, lead, progress, rails, travelers) {
     if (t < n.t - lead * 0.7 || (!progress && t >= n.end)) return;
-    const cleared = progress?.map(events => {
-      let lo = 0, hi = events.length;
-      while (lo < hi) {
-        const mid = (lo+hi) >>> 1;
-        if (events[mid][0] <= t) lo = mid+1; else hi = mid;
-      }
-      return lo ? events[lo-1][1] : 0;
-    });
+    const cleared = clearedSections(n, t, progress);
     const grade = n.br ? "br" : n.each ? "each" : null;
     const layer = {
       n, grade, colors: grade ? slideRails[grade] : palettes.slide,
@@ -223,13 +270,16 @@ const View = (() => {
     for (let j = 0; j < n.shapes.length; j++) {
       const shape = n.shapes[j], duration = n.lengths[j], end = start + duration;
       const branches = chart.paths[shape];
-      if ((progress || t < end) && branches?.length) {
+      if (branches?.length) {
         const p = clamp((t - start) / duration);
         const fan = branches.length === 3;
-        const cutoff = cleared && fan ? Math.min(...cleared) : p;
-        for (const mark of chart.railMarkers[shape]) {
-          if (cleared && !fan ? j + mark.at < cleared[0] : mark.at < cutoff) continue;
-          rails.push({layer, mark, when: start + duration * mark.at});
+        const cutoff = cleared - n.sectionOffsets[j];
+        const markers = chart.railMarkers[shape];
+        if (markers.length && cutoff <= markers.at(-1).section) {
+          for (const mark of markers) {
+            if (mark.section < cutoff) continue;
+            rails.push({layer, mark, when: start + duration * mark.at});
+          }
         }
         if (t < end && (t >= start || (j === 0 && t >= n.t && !n.hide))) {
           for (const branch of branches) {
@@ -323,6 +373,26 @@ const View = (() => {
     circle(c, 0, 0, r, g, (3.2 * r) / 240);
     c.restore();
   }
+  const headLights = {
+    tap: ["#ffe3f4", "#ff288a"],
+    star: ["#e0fdff", "#009eff"],
+    each: ["#ffffcc", "#fff715"],
+    br: ["#fff365", "#ff3708"],
+  };
+  function headLight(c, n, x, y, scale, skin) {
+    if (scale < .015) return;
+    const normal = skin && n.kind === "star" ? "star" : "tap";
+    const [core, glow] = headLights[n.br ? "br" : n.each ? "each" : normal];
+    const radius = 9.5 * scale;
+    const light = c.createRadialGradient(x, y, 0, x, y, radius);
+    light.addColorStop(0, core);
+    light.addColorStop(.08, core + "e8");
+    light.addColorStop(.22, glow + "cc");
+    light.addColorStop(.4, glow + "72");
+    light.addColorStop(.68, glow + "22");
+    light.addColorStop(1, glow + "00");
+    circle(c, x, y, radius, light, 0, true);
+  }
   function headFace(c, contour, colors, innerScale = 1) {
     band(c, contour, 26.25, 14.8 * innerScale, "#352537");
     c.shadowBlur = 0;
@@ -411,22 +481,13 @@ const View = (() => {
         stroke(c, "#ff5e21", 5.8);
       }
       band(c, contour, 23.4, 19.4, reflection(c, 15, 16));
-      c.rotate(((n.key * 45 - 112.5) * Math.PI) / 180);
-      c.scale(1.35, 0.76);
-      const glint = c.createRadialGradient(0, 0, 0, 0, 0, 8.2);
-      glint.addColorStop(0, colors[2]);
-      glint.addColorStop(0.32, colors[0] + "b0");
-      glint.addColorStop(1, colors[0] + "00");
-      circle(c, 0, 0, 8.2, glint, 0, true);
     }
     c.restore();
   }
-  function hold(c, n, t, flow, size, colors) {
-    const h = approach(n, t, flow),
-      tail = ClassicMotion.outer(flow, n.hs, n.end - t);
-    const s = h.scale * size;
+  function hold(c, n, t, flow, r, s, colors) {
     if (s < 0.01) return;
-    const length = h.r - tail.r;
+    const tail = ClassicMotion.outer(flow, n.hs, n.end - t);
+    const length = r - tail.r;
     // The outer three vertices at either end are half of a regular hexagon.
     // Head and tail translate independently. Only the two connecting edges grow.
     function contour(g, r) {
@@ -464,17 +525,6 @@ const View = (() => {
       radius * 0.743,
       reflection(c, dx / slope, dy / slope, half),
     );
-    for (const cx of length > radius * 1.4 ? [0, length] : [length]) {
-      c.save();
-      c.translate(cx, 0);
-      const shine = c.createRadialGradient(0, 0, 0, 0, 0, 9 * s);
-      shine.addColorStop(0, "#e9d9e3");
-      shine.addColorStop(0.22, "#fff5ee");
-      shine.addColorStop(0.40, colors[2]);
-      shine.addColorStop(1, colors[0] + "00");
-      circle(c, 0, 0, 9 * s, shine, 0, true);
-      c.restore();
-    }
     c.restore();
   }
 
@@ -505,31 +555,6 @@ const View = (() => {
     c.restore();
   }
 
-  function diamond(c, x, y, r, paint) {
-    c.beginPath();
-    c.moveTo(x, y - r);
-    c.lineTo(x + 0.3 * r, y - 0.27 * r);
-    c.lineTo(x + r * 0.72, y);
-    c.lineTo(x + 0.3 * r, y + 0.27 * r);
-    c.lineTo(x, y + r);
-    c.lineTo(x - 0.3 * r, y + 0.27 * r);
-    c.lineTo(x - r * 0.72, y);
-    c.lineTo(x - 0.3 * r, y - 0.27 * r);
-    c.closePath();
-    c.fillStyle = paint;
-    c.fill();
-  }
-  function hitHex(c, r, spin, paint, width) {
-    c.beginPath();
-    for (let k = 0; k < 6; k++) {
-      const a = spin + (k * Math.PI) / 3;
-      if (!k) c.moveTo(r * Math.cos(a), r * Math.sin(a));
-      else c.lineTo(r * Math.cos(a), r * Math.sin(a));
-    }
-    c.closePath();
-    c.lineJoin = "miter";
-    stroke(c, paint, width);
-  }
   function grade(c, n, xy, age, result) {
     const a = Math.atan2(xy[1], xy[0]);
     const radius = Math.hypot(...xy);
@@ -584,71 +609,6 @@ const View = (() => {
     }
     c.restore();
   }
-  function effect(c, n, xy, age, size, release, angle) {
-    if (n.kind.startsWith("touch")) {
-      c.save();
-      c.rotate(angle);
-      ClassicTouch.impact(c, n, [0, -Math.hypot(...xy)], age, size, release);
-      c.restore();
-      return;
-    }
-    const duration = n.br ? 0.37 : 0.31;
-    if (age < 0 || age >= duration) return;
-    const p = age / duration,
-      travel = 1 - (1 - p) ** 2,
-      strength = clamp(1 - p);
-    const colors = palette(n);
-    c.save();
-    c.translate(...xy);
-    c.scale(size, size);
-    c.rotate(angle);
-    const held = n.kind === "hold" && n.end > n.t && !release;
-    if (!held) {
-      const halo = c.createRadialGradient(0, 0, 1, 0, 0, 24 + 29 * travel);
-      halo.addColorStop(0, "#fffbd6c9");
-      halo.addColorStop(0.28, "#ffde6690");
-      halo.addColorStop(0.7, colors[0] + "30");
-      halo.addColorStop(1, colors[0] + "00");
-      c.globalAlpha = strength;
-      circle(c, 0, 0, 24 + 29 * travel, halo, 0, true);
-    }
-    c.globalAlpha = strength ** 0.8;
-    hitHex(
-      c,
-      12 + 25 * travel,
-      0.4 * travel,
-      "#fff685",
-      3.7 * strength + 0.45,
-    );
-    hitHex(
-      c,
-      8 + 19 * travel,
-      -0.52 - travel * 0.32,
-      "#ffb629",
-      2.6 * strength + 0.4,
-    );
-    if (n.br) {
-      c.save();
-      c.rotate(p * 0.35);
-      band(c, starContour, 20 + 24 * travel, 18 + 24 * travel, "#fff9af");
-      c.restore();
-    }
-    if (!held && age < 0.075) {
-      c.globalAlpha = 1 - age / 0.075;
-      diamond(c, 0, 0, n.br ? 23 : 16, "#fffef2");
-    }
-    const rays = n.br ? 12 : 7;
-    for (let k = 0; k < rays; k++) {
-      const a = (2 * Math.PI * k) / rays;
-      const dist = 10 + travel * ((n.br ? 44 : 31) + (k % 3) * 4);
-      const radius = (1 - p) * (n.br ? 6.5 : 4.3) + (k % 2) * 1.2;
-      c.globalAlpha = strength;
-      const paint = k % 2 ? "#fff8c9" : "#ffce3d";
-      diamond(c, dist * Math.cos(a), dist * Math.sin(a), radius, paint);
-    }
-    c.restore();
-  }
-
   function eachArc(c, notes, t, flow) {
     if (t >= notes[0].t || notes.length < 2) return;
     const { r, scale } = approach(notes[0], t, flow);
@@ -687,13 +647,14 @@ const View = (() => {
     stroke(c, fade, 1.1);
     c.restore();
   }
-  // Touch HOLD feedback belongs above the wedges and the progress band.
-  // Chart time keeps the rings in phase after a seek or a paused redraw.
-  function touchHoldPulse(c, xy, age, size) {
+  // Paint after the notes, anchored to the held head. Use chart time so
+  // pausing and seeking preserve the phase of the expanding rings.
+  function holdPulse(c, xy, age, size, touch) {
     c.save();
     c.translate(...xy);
-    c.scale(size, size);
-    const cycles = age / 0.16;
+    const scale = size * (touch ? 1 : .76);
+    c.scale(scale, scale);
+    const cycles = age / .16 + (touch ? 0 : .55);
     for (let k = Math.floor(cycles); k >= 0; k--) {
       const r = 3 + 20 * (cycles - k);
       if (r >= 53) break;
@@ -711,9 +672,11 @@ const View = (() => {
       c.globalAlpha = strength;
       circle(c, 0, 0, r + width, wave, 0, true);
     }
-    c.globalAlpha = 1;
-    circle(c, 0, 0, 6.1, "#251c0b", 0, true);
-    circle(c, 0, 0, 4.9, "#ffed16", 0, true);
+    if (touch) {
+      c.globalAlpha = 1;
+      circle(c, 0, 0, 6.1, "#251c0b", 0, true);
+      circle(c, 0, 0, 4.9, "#ffed16", 0, true);
+    }
     c.restore();
   }
 
@@ -734,10 +697,12 @@ const View = (() => {
     if (options.jacket && options.brightness > 0) {
       const side = Math.min(w, h);
       const image = options.jacket;
-      const crop = Math.min(image.width, image.height);
+      // Reveal only the artwork. Keep the judgment ring and notes stationary.
+      const reveal = options.jacketReveal ?? 1;
+      const crop = Math.min(image.width, image.height) * (1 - .035 * (1 - reveal));
       if (crop > 0) {
         c.save();
-        c.globalAlpha = clamp(options.brightness / 100);
+        c.globalAlpha = clamp(options.brightness / 100) * reveal;
         c.drawImage(image, (image.width - crop) / 2, (image.height - crop) / 2,
           crop, crop, (w - side) / 2, (h - side) / 2, side, side);
         c.restore();
@@ -766,8 +731,8 @@ const View = (() => {
       else hi = m;
     }
     centerReadout(c, combo, t, lo, hands ? hands.combos[lo-1] || 0 : lo, options);
-    const visible = [], rails = [], travelers = [], verdicts = [],
-      effects = [], pulses = [],
+    const outerNotes = [], touches = [], rails = [], travelers = [], verdicts = [],
+      effects = [], holdPulses = [], touchPulses = [],
       each = new Set();
     const outerLead = ClassicMotion.outerLead(flow);
     const touchLead = ClassicMotion.touchLead(touchFlow || flow);
@@ -793,39 +758,35 @@ const View = (() => {
         if (!hands || t < hands.judged[i])
           collectSlide(n, chart, t, lead, hands?.progress[i], rails, travelers);
         const finish = hands ? hit : n.end;
-        if (finish != null && t >= finish && t-finish < .9 && n.lastPoint) {
+        if (finish != null && t >= finish && t-finish < VisualEffects.duration(n,visual) && n.lastPoint) {
           effects.push([n, n.lastPoint, t - finish, true, grade]);
         }
       } else {
         const until = hands && hit != null && n.end === n.t ? hit : n.end;
-        if (t < until) visible.push([n, lead]);
+        if (t < until) {
+          if (inner) touches.push([n, lead]);
+          else outerNotes.push([n, lead, approach(n, t, flow)]);
+        }
         if (n.eachGroup && !each.has(n.eachGroup)) {
           each.add(n.eachGroup);
           eachArc(c, n.eachGroup, t, flow);
         }
+        const held = (n.kind === "hold" || n.kind === "touchhold") && n.end > n.t;
         const xy = inner ? n.xy : point(n.key, 240);
-        if (inner) {
-          const held = n.kind === "touchhold" && n.end > n.t;
-          const finish = held ? (hands ? hands.scoreTimes[i] : n.end) : hit;
-          if (held && t < n.end && hit != null && t >= hit && (!hands?.down || hands.down.includes(n.pad)))
-            pulses.push([xy, t - hit]);
-          if (hit != null && finish != null && t >= finish) {
+        if (hit != null && t >= hit) {
+          if (held && t < n.end) {
+            // Manual play accepts either the A sensor or its physical K button.
+            const down = hands?.down;
+            if (!down || down.includes(n.pad) || (!inner && down.includes("K" + n.key))) {
+              const center = !inner && t < n.t ? point(n.key, approach(n,t,flow).r) : xy;
+              (inner ? touchPulses : holdPulses).push([center, t - hit]);
+            }
+          } else {
+            const finish = held ? (hands ? hands.scoreTimes[i] : n.end) : hit;
             const age = t - finish;
-            const duration = visual ? (n.firework ? .7 : .5) : ClassicTouch.duration(n, held);
-            if (age < duration) effects.push([n, xy, age, held, grade]);
+            if (age >= 0 && age < VisualEffects.duration(n,visual))
+              effects.push([n, xy, age, held, grade]);
           }
-        } else if (visual) {
-          const held = n.end > n.t && n.kind.endsWith("hold");
-          if (hit != null && t >= hit) {
-            const released = held && t >= n.end;
-            const age = t - (released ? Math.max(hit,n.end) : hit);
-            if ((held && !released) || age < .5)
-              effects.push([n, xy, age, released, grade]);
-          }
-        } else {
-          if (hit != null && t >= hit && t < hit + 0.37)
-            effects.push([n, xy, t - hit, false, grade]);
-          if (hit != null && n.end > n.t && t >= n.end) effects.push([n, xy, t - n.end, true, grade]);
         }
       }
       const verdict = hands?.scoreTimes[i];
@@ -863,31 +824,34 @@ const View = (() => {
       const n = note.firework && fx !== newestFirework ? { ...note, firework: false } : note;
       // Face outward from the actual hit point, including slide ends. Centre C stays upright.
       const angle = xy[0] || xy[1] ? Math.atan2(xy[0], -xy[1]) : 0;
-      if (visual) VisualEffects.impact(c,n,xy,age,size,release,angle);
-      else effect(c,n,xy,age,size,release,angle);
-      if (options.judgeText && !n.kind.startsWith("touch") && result<=2 && age<.31 &&
-          (release || n.kind!=="hold" || n.end===n.t))
+      VisualEffects.impact(c,n,xy,age,size,release,angle,visual);
+      if (options.judgeText && !n.kind.startsWith("touch") && result<=2 && age<.31)
         grade(c,n,xy,age,result);
     }
-    for (const [n] of visible)
-      if (!n.kind.startsWith("touch") && t <= n.t) {
-        const { r, scale } = approach(n, t, flow);
-        guide(c, n.key, r, scale, palette(n)[0]);
-      }
-    for (const [n, lead] of visible.reverse()) {
-      const colors = faceColors[n.br ? "br" : n.each ? "each" : "tap"];
-      if (skin) skin.note(c,n,t,lead,flow,size,options.rotateStars);
-      else if (n.kind === "hold") hold(c, n, t, flow, size, colors);
-      else if (n.kind.startsWith("touch"))
-        ClassicTouch.draw(c, n, t, lead, size);
+    for (const [n, , motion] of outerNotes)
+      if (t <= n.t) guide(c, n.key, motion.r, motion.scale, palette(n)[0]);
+    for (const [n, lead, motion] of outerNotes.reverse()) {
+      // Anchor the light to the moving head, never the Hold midpoint or slide traveler.
+      const [x, y] = point(n.key, motion.r);
+      const s = motion.scale * size;
+      headLight(c, n, x, y, s, skin);
+      if (skin) skin.note(c,n,t,lead,flow,size,options.rotateStars,motion);
       else {
-        const { r, scale } = approach(n, t, flow);
-        const [x, y] = point(n.key, r);
-        head(c, n, x, y, scale * size, colors, t, options.rotateStars);
+        const colors = faceColors[n.br ? "br" : n.each ? "each" : "tap"];
+        if (n.kind === "hold") hold(c, n, t, flow, motion.r, s, colors);
+        else head(c, n, x, y, s, colors, t, options.rotateStars);
       }
     }
     if (hands) HandPlay.draw(c,hands,t);
-    for (const [xy, age] of pulses) touchHoldPulse(c, xy, age, size);
+    for (const [xy, age] of holdPulses) holdPulse(c, xy, age, size, false);
+
+    // Keep touch faces and progress bands above all outer notes and their feedback.
+    // Within the touch layer the next note due still takes precedence.
+    for (const [n, lead] of touches.reverse()) {
+      if (skin) skin.note(c,n,t,lead,flow,size);
+      else ClassicTouch.draw(c, n, t, lead, size);
+    }
+    for (const [xy, age] of touchPulses) holdPulse(c, xy, age, size, true);
   }
 
   function timeline(canvas, chart, time) {
@@ -929,19 +893,34 @@ const View = (() => {
     );
     chart.minHs = chart.notes.reduce((min, n) => Math.min(min, n.hs), 1);
     chart.railMarkers = {};
+    const sections = chart.railSections ??= {};
     const pathDistances = new Map();
     for (const [key, branches] of Object.entries(chart.paths || {})) {
       const pts = branches[0] || [];
       const distance = pathDistance(pts);
-      chart.railMarkers[key] = pts.length > 1 ? railMarkers(branches, distance) : [];
+      const markers = pts.length > 1 ? railMarkers(branches, distance) : [];
+      const groups = sections[key] ??= approximateSections(pts);
+      // Map native arrow boundaries to this renderer's existing marker spacing.
+      const total = groups.at(-1)[1];
+      let first = 0;
+      for (const [section, [, count]] of groups.entries()) {
+        const end = Math.round(count / total * markers.length);
+        while (first < end) markers[first++].section = section;
+      }
+      chart.railMarkers[key] = markers;
       // The center star of a Wi-Fi is the reference for its launch speed.
       const center = branches[Math.floor(branches.length / 2)];
       pathDistances.set(key, center && center !== pts ? pathDistance(center) : distance);
     }
     const groups = new Map(),
       launches = new Map();
-    for (const n of chart.notes) {
-      if (n.kind === "slide") {
+    for (const [i, n] of chart.notes.entries()) {
+      if (n.kind === "touch" && !n.br) {
+        // Pick once per note. Include the index so simultaneous touches can differ.
+        const seed = Math.round(n.t * 1e6) ^ i;
+        n.touchTurn = Math.imul(seed, 0x9e3779b1) < 0 ? Math.PI / 8 : 0;
+      } else if (n.kind === "slide") {
+        prepareRail(n, sections);
         const id = n.t + "|" + n.key;
         const paths = chart.paths[n.shapes.at(-1)];
         if (paths?.length) {

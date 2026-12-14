@@ -14,6 +14,9 @@ let chart, plan, mode="auto", preferred="auto", state="loading", time=0, origin=
 let musicBus,percussion,lastPos=0,sampleNames=[];
 let master, countIn, seeking=null, backgroundTimer=null, lastPaint=0;
 let playing=false, muted=false, audioData=null, image=null, lastFrame=0;
+const artwork=["art","ambient","wingArt"].map($);
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let coverFade=null;
 let combo=0, totals, hits, grades, refresh=true, tipTimer, current=0, epoch=0, pending=false;
 let rate=0, remain=101;
 let playRate=1,reverseData=null,arrow=null;
@@ -122,6 +125,22 @@ function accept(r,silent=false){
   if(r.events.length || r.reset)stats(r.percent);
   if(!playing)refresh=true;
 }
+function setCoverOpacity(opacity){
+  $("art").style.opacity=$("wingArt").style.opacity=String(opacity);
+  $("ambient").style.opacity=String(opacity*Math.min(.54,+$("brightness").value/55));
+}
+function coverProgress(){
+  if(!coverFade)return 1;
+  // Stay independent of the song clock. A slow first paint should not skip the fade.
+  const now=clock();
+  coverFade.elapsed+=Math.min(.05,now-coverFade.last);
+  coverFade.last=now;
+  const p=reducedMotion.matches?1:Math.min(1,coverFade.elapsed/.56);
+  if(p>=1)coverFade=null;
+  const opacity=p*p*(3-2*p);
+  setCoverOpacity(opacity);
+  return opacity;
+}
 function redraw(){
   if(!chart||!plan||Landing.visible())return;
   const t=pos();
@@ -129,7 +148,8 @@ function redraw(){
   View.render(ring,chart,t,+$("flow").value,+$("size").value,+$("touch").value,{
     center:$("center").value,rate,remain,
     skin:$("skin").value,effects:$("effects").value,judgeText:$("judgeText").checked,
-    jacket:image,brightness:+$("brightness").value,rotateStars:$("rotate").checked,
+    jacket:image,jacketReveal:coverProgress(),brightness:+$("brightness").value,
+    rotateStars:$("rotate").checked,
     sensors:$("zones").checked,labels:$("labels").checked,
     hands:mode==="auto"?undefined:plan
   });
@@ -330,7 +350,8 @@ function prepareOpening(){
 }
 async function init(r){
   epoch++; stopSound();playing=false;state="loading";held.clear();
-  audioData=reverseData=image=null;seeking=null; $("art").hidden=true;
+  audioData=reverseData=image=null;seeking=null;coverFade=null;
+  for(const el of artwork)el.hidden=true;
   chart=prepareChart(r.chart);
   $("beatCount").textContent=(chart.clockCount??4)+" 拍";
   if(!current){
@@ -356,21 +377,21 @@ async function init(r){
   $("wingTitle").textContent=chart.title;
   $("wingArtist").textContent=$("artist").textContent;
   $("wingLevel").textContent=(levels[chart.level]||chart.level)+"  "+levelText(chart.levels[chart.level]);
-  for(const id of ["wingArt","ambient"])$(id).hidden=true;
   $("designer").textContent=chart.des?"谱师　"+chart.des:"";
   for(const id of ["designer","artist","title"])$(id).title=$(id).textContent;
   songPicker.sync();
   $("difficulty").replaceChildren(...Object.entries(chart.levels).map(([k,v])=>new Option((levels[k]||k)+"  "+levelText(v),k,false,k===chart.level)));
   const id=++current;
   update();redraw();
-  await Promise.all([
-    NoteSkin.ready,VisualEffects.ready,
-    (async()=>{if(!chart.cover)return;
+  const [cover]=await Promise.all([
+    (async()=>{
+      if(!chart.cover)return null;
       const pic=new Image();pic.src="cover?"+id;
-      await pic.decode();if(id!==current)return;
-      image=pic;
-      for(const id of ["art","ambient","wingArt"]){$(id).src=pic.src;$(id).hidden=false;}
-    })().catch(()=>tip("曲绘加载失败")),
+      for(const el of artwork)el.src=pic.src;
+      await pic.decode();
+      return pic;
+    })().catch(()=>{if(id===current)tip("曲绘加载失败");return null;}),
+    NoteSkin.ready,VisualEffects.ready,
     (async()=>{if(!chart.audio)return;
       const response=await fetch("audio?"+id);
       if(!response.ok)throw Error("音频读取失败");
@@ -380,6 +401,11 @@ async function init(r){
     })().catch(()=>{if(id===current)tip(chart.audioFormat+" 音频读取或解码失败，仍可练习",6000);})
   ]);
   if(id!==current)return;
+  if(cover){
+    image=cover;
+    for(const el of artwork)el.hidden=false;
+    coverFade={last:clock(),elapsed:0};
+  }
   state="ready";update();
   if(r.landing)Landing.show(r.landing);
   else Landing.hide();
@@ -431,7 +457,7 @@ function animate(){
   if(document.hidden)return;
   lastPaint=clock();
   advancePlayback();
-  if(playing||refresh&&!Landing.visible())redraw();
+  if((playing||refresh||coverFade)&&!Landing.visible())redraw();
 }
 function setRate(value){
   playRate=value;
@@ -638,7 +664,7 @@ function configure(){
   $("flowValue").textContent=+$("flow").value>10?"SONIC":(+$("flow").value).toFixed(2);
   $("brightnessValue").textContent=$("brightness").value+"%";
   $("mixLevel").textContent=$("noteVolumeValue").textContent=$("noteVolume").value+"%";
-  $("ambient").style.opacity=String(Math.min(.54,+$("brightness").value/55));
+  if(!coverFade)setCoverOpacity(1);
   $("labels").disabled=!$("zones").checked;
   $("keyGuide").hidden=!$("keys").checked;
   for(const id of ["flow","brightness","volume","noteVolume","speed"]){

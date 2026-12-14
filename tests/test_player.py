@@ -233,6 +233,21 @@ class PlayerTests(unittest.TestCase):
         self.assertEqual(data["ceiling"], 101)
         self.assertEqual(payload(Env(parse("1,1")))["ceiling"], 100)
 
+    def test_slide_sections(self):
+        data = payload(Env(parse("(120){4}1-5[8],1w5[8],1pp5[8],E")))
+        sections = data["railSections"]
+        straight = sections["1-5"]
+        self.assertEqual([count for _, count in straight], [3, 7, 12, 15, 19])
+        self.assertEqual([t for t, _ in straight[:3]], [0.2, 0.38, 0.66])
+        self.assertEqual([count for _, count in sections["1w5"]], [2, 5, 8, 11])
+        # The middle Wi-Fi lane reaches B1 at .192, the outside lanes at .31.
+        self.assertAlmostEqual(sections["1w5"][0][0], 0.31)
+        for steps in sections.values():
+            self.assertEqual(steps[-1][0], 1)
+            for (t, a), (u, b) in zip(steps, steps[1:]):
+                self.assertLess(t, u)
+                self.assertLess(a, b)
+
     def test_canvas_pixels(self):
         from importlib.util import find_spec
 
@@ -468,6 +483,136 @@ class PlayerTests(unittest.TestCase):
         }""")
         self.assertEqual(bursts, [["touchhold", "hit"], ["touch"], ["hit", "touch"], ["touchhold"]])
 
+    def check_slide_sections(self, page):
+        score = payload(Env(parse("(120){4}1-5[8],E")))
+        result = page.evaluate(
+            """data => {
+                const score=View.prepare(data), note=score.notes.find(n=>n.kind==="slide");
+                const canvas=document.createElement("canvas");
+                canvas.getContext("2d",{willReadFrequently:true});
+                const opts={viewport:{width:400,height:400},center:'off',skin:'vector'};
+                let arrows=0;
+                // Count only the chevrons actually drawn by the vector renderer.
+                for(const m of score.railMarkers['1-5']){
+                    const point=m.point;
+                    Object.defineProperty(m,'point',{get(){arrows++;return point;}});
+                }
+                function frame(p){
+                    arrows=0;
+                    View.render(canvas,score,note.shoot+8*p,8,1,7.5,opts);
+                    return canvas.toDataURL();
+                }
+                // The first section covers 0–20%. The head keeps moving until
+                // the end even after the last arrows clear at 91.85305%.
+                const moving=frame(.02)!==frame(.09) && frame(.93)!==frame(.99);
+                const counts=[.0999,.10,.20,.2899,.2901,.5199,.5201,.7485,.7486,
+                              .9185,.9186,1,.05].map(p=>{
+                    frame(p);
+                    return arrows;
+                });
+                return {moving,counts};
+            }""",
+            json.loads(json.dumps(score)),
+        )
+        self.assertTrue(result["moving"])
+        self.assertEqual(result["counts"], [19, 16, 16, 16, 12, 12, 7, 7, 4, 4, 0, 0, 19])
+
+    def check_touch_layer(self, page):
+        # Compare an overlap against the same scene with the touch drawn last.
+        for skin in ("classic", "vector"):
+            with self.subTest(skin=skin):
+                result = page.evaluate(
+                    """async skin=>{
+                        await NoteSkin.ready;
+                        const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+                        const options={center:"off",skin,viewport:{width:562,height:558}};
+                        const hold={kind:"hold",key:1,t:1,end:3,hs:1};
+                        const slide={kind:"slide",key:1,t:.5,shoot:1,end:2,hs:1,shapes:["1-5"],lengths:[1]};
+                        const paths={"1-5":[[[92,-222],[-92,222]]]};
+                        const t=1.12;
+                        function check(kind){
+                            const touch={kind,key:1,t:1.2,end:kind==="touch"?1.2:2,xy:[76,-183],hs:1};
+                            const scene=notes=>View.render(canvas,View.prepare({notes,paths,start:0,duration:4}),t,8,1,7.5,options);
+                            scene([slide,hold]);
+                            const lead=ClassicMotion.touchLead(7.5);
+                            if(skin==="classic"&&NoteSkin.loaded)NoteSkin.note(ctx,touch,t,lead,8,1);
+                            else ClassicTouch.draw(ctx,touch,t,lead,1);
+                            const reference=canvas.toDataURL();
+                            scene([slide,hold,touch]);
+                            return canvas.toDataURL()===reference;
+                        }
+                        return [check("touch"),check("touchhold")];
+                    }""",
+                    skin,
+                )
+                self.assertEqual(result, [True, True])
+
+    def check_touch_feedback(self, page):
+        for style in ("visual", "vector"):
+            with self.subTest(style=style):
+                result = page.evaluate(
+                    """style => {
+                    const notes=Array.from({length:16},(_,i)=>({
+                        kind:'touch',pad:'C',key:0,xy:[0,0],hs:1,t:i+1,end:i+1
+                    }));
+                    const score=View.prepare({notes,start:0,duration:18});
+                    const canvas=document.createElement('canvas');
+                    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                    function frame(t){
+                        View.render(canvas,score,t,8,1,7.5,{effects:style,center:'off',
+                            viewport:{width:320,height:320}});
+                        return canvas.toDataURL();
+                    }
+                    const center=()=>ctx.getImageData(160,160,1,1).data[3];
+                    const early=frame(1.02), lit=center()>0;
+                    frame(1.13);
+                    const faded=center()===0;
+                    const turns=notes.map(n=>n.touchTurn);
+                    const a=turns.indexOf(0),b=turns.indexOf(Math.PI/8);
+                    const distinct=a>=0 && b>=0 && frame(a+1.1875)!==frame(b+1.1875);
+                    View.prepare(score);
+                    return {lit,faded,distinct,stable:frame(1.02)===early,
+                        repeat:notes.every((n,i)=>n.touchTurn===turns[i])};
+                }""",
+                    style,
+                )
+                self.assertTrue(all(result.values()), result)
+
+    def check_hold_feedback(self, page):
+        # Compare rendered frames at the same impact age, including manual releases.
+        for style in ("visual", "vector"):
+            with self.subTest(style=style):
+                result = page.evaluate(
+                    """style => {
+                    const canvas = document.createElement('canvas');
+                    canvas.getContext('2d',{willReadFrequently:true});
+                    function frame(kind,br,t,down,grade=0,finish=2) {
+                        const note={kind,br,hs:1,key:4,pad:'A4',t:kind==='hold'?1:2,end:2};
+                        const score=View.prepare({notes:[note],start:0,duration:3});
+                        const hands=down && {down,grades:[grade],judged:[1],scoreTimes:[finish],
+                                             times:[],combos:[],tracks:[]};
+                        View.render(canvas,score,t,8,1,7.5,{center:'off',hands,effects:style,
+                            skin:style==='vector'?'vector':'classic',viewport:{width:400,height:400}});
+                        return canvas.toDataURL();
+                    }
+                    const held=frame('hold',false,1.2);
+                    const tap=frame('tap',false,2.1), star=frame('tap',true,2.1);
+                    const empty=frame('hold',false,2.5);
+                    return {
+                        pressed:held===frame('hold',false,1.2,['K4'])
+                            && held===frame('hold',false,1.2,['A4']),
+                        lifted:held!==frame('hold',false,1.2,[]),
+                        distinct:tap!==star && tap!==empty && star!==empty,
+                        regular:tap===frame('star',false,2.1) && tap===frame('hold',false,2.1),
+                        special:star===frame('star',true,2.1) && star===frame('hold',true,2.1,[]),
+                        miss:empty===frame('hold',true,2.1,[],7),
+                        pending:empty===frame('hold',false,2.1,[],0,Infinity)
+                    };
+                }""",
+                    style,
+                )
+                self.assertTrue(all(result.values()), result)
+
     def test_edge(self):
         """Exercise the bundled chart without requiring a personal media library."""
         try:
@@ -488,7 +633,11 @@ class PlayerTests(unittest.TestCase):
                 ready = page.locator("#stageState").filter(has_text="待播放")
                 ready.wait_for(state="attached", timeout=10000)
                 self.assertTrue(page.evaluate("time === chart.start && time < chart.beats[0]"))
+                self.check_slide_sections(page)
                 self.check_dense_effects(page)
+                self.check_hold_feedback(page)
+                self.check_touch_layer(page)
+                self.check_touch_feedback(page)
                 ev = page.evaluate
                 self.assertEqual(ev("$('artist').textContent"), "Orbit Lab")
                 self.assertEqual(

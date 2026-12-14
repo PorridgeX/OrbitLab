@@ -46,7 +46,9 @@
 
 [SlideDrop](https://github.com/TeamMajdata/MajdataPlay/blob/6d25b0b2f13987bea4e2ce6fc6172880ff687c4b/Assets/Scripts/Scenes/Game/NoteBehaviours/SlideDrop.cs#L228) 和 [SlideTables](https://github.com/TeamMajdata/MajdataPlay/blob/6d25b0b2f13987bea4e2ce6fc6172880ff687c4b/Assets/Scripts/Scenes/Game/Utils/SlideTables.cs#L265) 给出目标位置。设轨迹启动时刻 S、持续时长 L、尾段比例 c，则目标 J = S + (1−c)L。末区提前进入，所以用 J 而非视觉末尾计算偏差。[时间窗](https://github.com/TeamMajdata/MajdataPlay/blob/6d25b0b2f13987bea4e2ce6fc6172880ff687c4b/Assets/Scripts/Scenes/Game/NoteBehaviours/SlideBase.cs#L374) 取 W = 14F + min(cL/4, 22F)。窗口先判 PERFECT 再判 GREAT。1-5[4:2] 在 BPM 120、头时刻 0 时，S 为 500 ms，L 为 1000 ms，路径 A1 → B1 → C → B5 → A5，c 为 0.152，J 为 1348 ms。头部另算一个 TAP。
 
-本地用旋转、镜像和路径组合生成分区，用竖线表示可选区。屏幕指示点和策略用的 marks 在各段内按检查点均分时间，中间分区不依此判早晚。V 折线、长串联、部分曲线的比例、可跳过规则及多路调度均有简化。无显式分段时长的连滑按检查点数分摊。新播放器使用 OrbitChart 的 slides.py 路径。手动和回放沿检查点进度清除箭头，和曲线实际弧长有偏差。旧版仍按检查点插值。
+本地用旋转、镜像和路径组合生成分区，用竖线表示可选区。屏幕指示点和策略用的 marks 在各段内按检查点均分时间，中间分区不依此判早晚。V 折线、长串联、部分曲线的比例、可跳过规则及多路调度均有简化。无显式分段时长的连滑按检查点数分摊。旧版仍按检查点插值。
+
+桌面播放器按轨迹时间连续移动星星头。轨迹箭头按 OrbitChart 的 `arrow_segments` 分组，自动播放使用 `judge_sequence` 和 `pad_enter_time` 确定各区间的起止时刻，在每个区间的时间中点整组清除箭头。首区从滑行启动算起，末区以滑行结束为边界。最后一组箭头消失后，星星头继续移动到终点。连滑接点按跨段的共用区间计算中点，Wi-Fi 取三路最晚到达的时刻作为各区间边界。手动和回放使用判定引擎各路已通过的检查点数。缺少几何数据的近似路径按相邻分区中心之间的中点划界。清除时机只影响显示，不改变判定窗。
 
 ### 星头旋转
 

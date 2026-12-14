@@ -206,18 +206,29 @@ const ClassicTouch = (() => {
     c.fill();
   }
 
+  // Both effects modes enter here in local, scaled coordinates. Rotate only
+  // the sparks, keeping the flash and the firework at the hit position.
+  function tapAccent(c, n, age) {
+    if (age < .12) {
+      const p = age / .12;
+      const r = 15 + 10 * (1 - (1 - p) ** 2);
+      const glow = c.createRadialGradient(0, 0, 0, 0, 0, r);
+      glow.addColorStop(0, "#fff62b49");
+      glow.addColorStop(.64, "#fff51d76");
+      glow.addColorStop(.85, "#fff42cba");
+      glow.addColorStop(.94, "#ffef3686");
+      glow.addColorStop(1, "#ffdc0000");
+      c.save();
+      c.globalAlpha *= 1 - p * p * (3 - 2 * p);
+      disk(c, 0, 0, r, glow);
+      c.restore();
+    }
+    if (n.touchTurn) c.rotate(n.touchTurn);
+  }
+
   function tapSparks(c, age) {
     const progress = clamp(age / 0.22);
     const flight = 1 - (1 - progress) ** 2;
-    if (age < 0.082) {
-      c.save();
-      c.globalAlpha *= (1 - age / 0.082) ** 1.2;
-      polygon(c, 11 + flight * 24, 6, -Math.PI / 2);
-      c.fillStyle = "#ffdf0b";
-      c.fill();
-      outline(c, "#fff89b", 2);
-      c.restore();
-    }
     c.save();
     c.globalAlpha *= clamp((1 - progress) / 0.35);
     for (let i = 0; i < 8; i++) {
@@ -329,13 +340,17 @@ const ClassicTouch = (() => {
     c.clip();
     c.translate(...xy);
     if (n.firework) firework(c, age);
+    if (n.br) { c.restore(); return; } // BREAK outlines are shared by both modes.
     c.scale(size, size);
     c.lineJoin = "round";
     if (n.kind === "touchhold") {
       if (age < 0.32) holdRelease(c, age);
-    } else if (age < 0.22) tapSparks(c, age);
+    } else if (age < 0.22) {
+      tapAccent(c, n, age);
+      tapSparks(c, age);
+    }
     c.restore();
   }
 
-  return { draw, impact, duration };
+  return { draw, impact, duration, tapAccent };
 })();

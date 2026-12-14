@@ -64,6 +64,32 @@ def geometry(shape):
     return paths
 
 
+@lru_cache(1024)
+def rail_sections(shape):
+    """Pair each checkpoint exit with the cumulative arrow count for that section."""
+    lib = modules()
+    if "w" in shape:
+        info = lib.WifiInfo.get(shape)
+        lanes = info.tri_judge_sequence
+    else:
+        info = lib.SlideInfo.get(shape)
+        lanes = [info.judge_sequence]
+
+    # Entering the next required sensor completes the current section. Ignore
+    # incidental contacts and advance in order even when a loop revisits a pad.
+    exits = []
+    for lane in lanes:
+        previous = 0
+        times = []
+        for pads in lane[1:]:
+            previous = next(t for pad, t in info.pad_enter_time if t > previous and pad in pads)
+            times.append(previous)
+        exits.append([*times, 1.0])
+    # A Wi-Fi rib spans all three lanes, so wait for the last one to pass.
+    times = [max(group) for group in zip(*exits, strict=True)]
+    return tuple(zip(times, info.arrow_segments[1:], strict=True))
+
+
 def payload(env):
     lib = modules()
     chart = env.chart
@@ -71,6 +97,7 @@ def payload(env):
         (bool(n.paths), round(n.start if n.paths else n.t, 2)) for n in chart.notes
     )
     paths = {}
+    sections = {}
     rows = []
     fallback = []
     for n in chart.notes:
@@ -97,6 +124,7 @@ def payload(env):
                 for shape in n.shapes:
                     if shape not in paths:
                         paths[shape] = geometry(shape)
+                        sections[shape] = rail_sections(shape)
                 r.update(shapes=n.shapes, lengths=[ms / 1000 for ms in n.spans])
             except (KeyError, ValueError, AttributeError, AssertionError):
                 tag = f"approx-{len(rows)}"
@@ -104,7 +132,7 @@ def payload(env):
                 paths[tag] = [
                     [[v * 240 for v in center(z.split("|")[0])] for z in lane] for lane in n.paths
                 ]
-                r.update(shapes=[tag], lengths=[(n.end - n.start) / 1000])
+                r.update(shapes=[tag], lengths=[(n.end - n.start) / 1000], originalLegs=len(n.shapes))
             r.update(shoot=n.start / 1000, hide="!" in n.modifiers)
         else:
             p = lib.Pad[n.zone].vec
@@ -113,6 +141,7 @@ def payload(env):
     return {
         "notes": rows,
         "paths": paths,
+        "railSections": sections,
         "boundaries": boundaries(),
         "start": env.start / 1000,
         "duration": env.stop / 1000,

@@ -78,9 +78,10 @@ const NoteSkin=(()=>{
     else centered(c,"touch_point"+variant,.4);
     c.restore();
   }
-  function note(c,n,t,lead,flow,size,rotate=true){
+  function note(c,n,t,lead,flow,size,rotate=true,head){
     if(n.kind.startsWith("touch"))return touch(c,n,t,lead,size);
-    const head=ClassicMotion.outer(flow,n.hs,n.t-t),s=head.scale*size;
+    head ??= ClassicMotion.outer(flow,n.hs,n.t-t);
+    const s=head.scale*size;
     if(s<.01)return;
     const a=(n.key*45-112.5)*Math.PI/180;
     c.save();
