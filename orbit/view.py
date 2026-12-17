@@ -225,7 +225,7 @@ class View:
         s.blit(background(), (0, 0))
         self.image.set_alpha(round(255 * self.brightness / 100))
         put(s, self.image, C)
-        pg.draw.aacircle(s, "#c0c3c9", C, R, 2)
+        pg.draw.aacircle(s, "#c0c3c9", C, R, 4)
         if self.zones:
             grid = pg.Surface((W, H), pg.SRCALPHA)
             for z, poly in self.cells.items():
@@ -236,7 +236,7 @@ class View:
                 for z in ZONES + KEYS:
                     label(s, z, *point(z), 15, "#cad7ed", "m", "center")
         for i in range(8):
-            pg.draw.aacircle(s, "#f8f9ff", polar(i + 0.5, R), 4)
+            pg.draw.aacircle(s, "#f8f9ff", polar(i + 0.5, R), 8)
 
     def stats(self, s, env):
         if self.previous is not env.results or self.previous_count > len(env.results):

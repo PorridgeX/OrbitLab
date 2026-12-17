@@ -147,7 +147,7 @@ function redraw(){
   // With no override OrbitChart animates the entire canonical autoplay, including slide tails.
   View.render(ring,chart,t,+$("flow").value,+$("size").value,+$("touch").value,{
     center:$("center").value,rate,remain,
-    skin:$("skin").value,effects:$("effects").value,judgeText:$("judgeText").checked,
+    skin:"classic",effects:"visual",judgeText:$("judgeText").checked,
     jacket:image,jacketReveal:coverProgress(),brightness:+$("brightness").value,
     rotateStars:$("rotate").checked,
     sensors:$("zones").checked,labels:$("labels").checked,
@@ -311,7 +311,7 @@ async function enableAudio(){
   selectSoundPack();
 }
 function selectSoundPack(){
-  const pack=$("soundPack").value;
+  const pack="classic";
   const available=percussion?.custom??new Set(sampleNames);
   const extras=Object.values(OrbitHits.alternate);
   const missing=extras.filter(name=>!available.has(name)).length;
@@ -410,8 +410,8 @@ async function init(r){
   if(r.landing)Landing.show(r.landing);
   else Landing.hide();
   redraw();
-  if(!VisualEffects.loaded){$("effects").value="vector";$("effects").options[0].disabled=true;tip("动态特效未能载入，已切换为原绘");}
-  if(!NoteSkin.loaded){$("skin").value="vector";$("skin").options[0].disabled=true;tip("经典皮肤未能载入，已切换为原绘");}
+  if(!VisualEffects.loaded)tip("动态特效未能载入，已切换为原绘");
+  if(!NoteSkin.loaded)tip("经典皮肤未能载入，已切换为原绘");
   else if(chart.approx.length)tip(chart.approx.length+" 条轨迹使用分区插值");
   if(chart.wide)panel.classList.add("wide");
   if(chart.wide)tip("按 Enter 开始播放");
@@ -667,6 +667,7 @@ function configure(){
   if(!coverFade)setCoverOpacity(1);
   $("labels").disabled=!$("zones").checked;
   $("keyGuide").hidden=!$("keys").checked;
+  $("achievementLabel").hidden=$("achievementValue").hidden=!$("showRate").checked;
   for(const id of ["flow","brightness","volume","noteVolume","speed"]){
     const slider=$(id);
     const p=(slider.value-slider.min)/(slider.max-slider.min);
@@ -674,8 +675,8 @@ function configure(){
   }
   selectSoundPack();adjustVolume();refresh=true;
 }
-const defaults={speed:1,flow:8,touch:7.5,size:1,brightness:15,volume:80,noteVolume:100,audioOffset:0,judgeOffset:0,center:"combo",soundPack:"classic",skin:"classic",effects:"visual",judgeText:false,labels:false,zones:false,rotate:true,keys:false,sfx:true,countIn:true};
-const textual=new Set(["center","soundPack","skin","effects"]);
+const defaults={speed:1,flow:8,touch:7.5,size:1,brightness:15,volume:80,noteVolume:100,audioOffset:0,judgeOffset:0,center:"combo",showRate:true,judgeText:false,labels:false,zones:false,rotate:true,keys:false,sfx:true,countIn:true};
+const textual=new Set(["center"]);
 const channels={};
 const channelNames={
   tap:"TAP 正解音",hold:"HOLD 正解音",judge:"TAP / HOLD 判定音",ex:"EX",

@@ -20,9 +20,45 @@ const NoteSkin=(()=>{
     images[name]=img;
   })).then(()=>{loaded=true;},err=>console.warn("经典皮肤",err));
 
+  // The note faces carry a baked black drop shadow. Only EX notes drop it:
+  // their coloured glow sits behind the face and the shadow would read as a
+  // dark rim. Non-EX notes keep the original sprite untouched.
+  const shadowless=Object.create(null);
+  function stripShadow(name){
+    if(shadowless[name])return shadowless[name];
+    const img=images[name],canvas=document.createElement("canvas");
+    canvas.width=img.width;canvas.height=img.height;
+    const g=canvas.getContext("2d",{willReadFrequently:true});
+    g.drawImage(img,0,0);
+    const data=g.getImageData(0,0,canvas.width,canvas.height);
+    const p=data.data;
+    let changed=false;
+    for(let i=0;i<p.length;i+=4)
+      if(p[i+3]&&Math.max(p[i],p[i+1],p[i+2])<160){p[i+3]=0;changed=true;}
+    if(changed)g.putImageData(data,0,0);
+    return (shadowless[name]=canvas);
+  }
+
+  // The EX halo sprites are white; tint them with the note's own colour.
+  const exTint={tap:"#ff8fd0",star:"#8fd8ff",each:"#ffec80",br:"#ffb066"};
+  const glows=Object.create(null);
+  function exGlow(key,n,star){
+    const color=n.br?exTint.br:n.each?exTint.each:star?exTint.star:exTint.tap;
+    const id=key+"|"+color;
+    if(glows[id])return glows[id];
+    const img=images[key+"_ex"];
+    const canvas=document.createElement("canvas");
+    canvas.width=img.width;canvas.height=img.height;
+    const g=canvas.getContext("2d");
+    g.drawImage(img,0,0);
+    g.globalCompositeOperation="source-in";
+    g.fillStyle=color;g.fillRect(0,0,canvas.width,canvas.height);
+    glows[id]=canvas;
+    return canvas;
+  }
   function suffix(n){return n.br?"_break":n.each?"_each":"";}
   function centered(c,key,scale){
-    const img=images[key],w=img.width*scale,h=img.height*scale;
+    const img=typeof key==="string"?images[key]:key,w=img.width*scale,h=img.height*scale;
     c.drawImage(img,-w/2,-h/2,w,h);
   }
   function face(c,n,t,rotate){
@@ -30,8 +66,8 @@ const NoteSkin=(()=>{
     if(star&&rotate)c.rotate((t-n.t)*(n.spin??4));
     if(!star)c.rotate((n.key-.5)*turn/8);
     const scale=star ? .52 : .49;
-    if(n.ex)centered(c,key+"_ex",scale);
-    centered(c,key+suffix(n),scale);
+    if(n.ex)centered(c,exGlow(key,n,star),scale);
+    centered(c,n.ex?stripShadow(key+suffix(n)):key+suffix(n),scale);
   }
   function hold(c,n,length,s){
     // The ~104 px wide face needs 120 px between tips for a regular hexagon.
@@ -47,8 +83,8 @@ const NoteSkin=(()=>{
       c.drawImage(img,0,0,122,56,-w/2,top,w,cap);
       c.drawImage(img,0,144,122,56,-w/2,bottom-cap,w,cap);
     }
-    if(n.ex)strips(images.hold_ex);
-    strips(images["hold"+suffix(n)]);
+    if(n.ex)strips(exGlow("hold",n,false));
+    strips(n.ex?stripShadow("hold"+suffix(n)):images["hold"+suffix(n)]);
   }
   function touch(c,n,t,lead,size){
     if(t>n.end||lead<=0)return;

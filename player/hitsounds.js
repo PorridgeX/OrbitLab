@@ -218,9 +218,10 @@ function createHitAudio() {
     node.connect(level);
     const bus = busFor(ev);
     level.connect(bus.node);
-    // A BREAK has separate judge and cheer layers. Replace each layer
-    // independently and keep settings previews isolated from gameplay.
-    const exclusive = ev.name === "touch_hanabi" || ev.name.startsWith("break_");
+    // Only replace the matching layer. EX keeps its separate answer sound,
+    // and BREAK retains both judge and cheer. Previews have their own group.
+    const exclusive = ev.name === "judge_ex_classic" ||
+      ev.name === "touch_hanabi" || ev.name.startsWith("break_");
     const slot = exclusive ? ev.group + "/" + ev.name : null;
     const entry = { node, bus, at, sustain, slot };
     voices.add(entry);

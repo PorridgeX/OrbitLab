@@ -45,3 +45,6 @@ Thumbs.db
 /skins/
 /sfx/*
 !/sfx/README.md
+
+# Local iPad pairing URL, preferences and recent songs
+/.ipad/

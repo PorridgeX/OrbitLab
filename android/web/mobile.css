@@ -1,0 +1,110 @@
+html,body{margin:0;min-width:0;padding:0;overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body #previewCard{width:100vw;min-width:0;height:100vh;height:100dvh}
+#boot,#scan[open]{color:#eceaff;text-align:center;font:14px/1.6 sans-serif}
+#boot{position:fixed;inset:0;z-index:80;display:grid;align-content:center;justify-items:center;background:radial-gradient(circle at 50% 42%,#29234c,#0d1020 65%)}
+#boot strong{font-size:34px;letter-spacing:-1.4px}
+#boot strong em{font-style:normal;color:#c6acff}
+#bootText{color:#bab9d2;margin:10px 26px;overflow-wrap:anywhere}
+#boot::before,#scan::before{content:"";display:block;width:35px;height:35px;border-radius:50%;margin:0 auto 22px;border:3px solid #af95fc44;border-top-color:#decfff;border-left-color:#6eefdc;animation:orbitLoad 1s linear infinite}
+@keyframes orbitLoad{to{transform:rotate(360deg)}}
+#scan{background:#1d2036;padding:30px 38px;border-radius:20px;border:1px solid #ae9ef138}
+#scan::backdrop{background:#060819ac}
+#previewCard .menuWrap,#startExpand,#keyGuide,#previewCard #exitWide,#prefs label:has(#keys){display:none}
+#previewCard.wide #exitWide{display:grid;place-items:center;position:absolute;right:52px;top:9px;z-index:4;color:#fff;background:#11162999}
+#previewCard #folder{font-size:13px;color:var(--accent);padding:0 5px;white-space:nowrap}
+#previewCard #startImport{white-space:nowrap}
+#previewCard #picker{max-height:100%;height:100%;width:100%;max-width:none;border:0;border-radius:0}
+#previewCard #prefs{height:100%;max-height:100%}
+#previewCard #stage #ring{touch-action:none}
+#previewCard #refreshLibrary span{display:none}
+#previewCard input[type=range]{touch-action:none;background-clip:content-box;border-top:9px solid transparent;border-bottom:9px solid transparent;box-sizing:content-box}
+#previewCard input[type=range]::-webkit-slider-thumb{width:16px;height:16px}
+#previewCard #stageInfo{display:none}
+#previewCard .sliders{row-gap:1px}
+#previewCard button{touch-action:manipulation}
+#previewCard .startActions{gap:10px;flex-wrap:wrap}
+#previewCard .startActions button{font-size:14px}
+/* Phones have no side wings: fill the stage with the blurred cover instead. */
+#previewCard:not(.spacious) #ambient{display:block}
+#previewCard:not(.spacious) #ring{background:transparent;-webkit-mask-image:radial-gradient(circle closest-side,black 96%,transparent);mask-image:radial-gradient(circle closest-side,black 96%,transparent)}
+/* Only the achievement rate fits on top; note counts, grades and delta stay hidden. */
+#previewCard:not(.spacious) .stageScore{display:grid;gap:2px;top:8px;left:12px;right:auto;width:auto;padding:0;transform:none;text-align:left;z-index:2}
+#previewCard:not(.spacious) .stageScore>span{font-size:11px;color:#bcb9cd}
+#previewCard:not(.spacious) .stageScore #achievementValue{font-size:20px;line-height:1.15}
+#previewCard:not(.spacious) .stageScore :is(#noteCounts,#handGrades,#delta){display:none}
+#previewCard #rotateWide{display:none}
+#previewCard.wide #rotateWide{display:grid;place-items:center;position:absolute;top:9px;right:9px;z-index:6;
+ width:36px;height:36px;padding:0;border-radius:10px;background:#0c1220a6;color:#d9d4f2}
+/* Only automatic play is exposed on phones: hide the mode switch and use a lock instead. */
+#previewCard{position:relative}
+#previewCard #modes{display:none}
+#previewCard #top>.rightTools{grid-column:3}
+#previewCard #lock{position:absolute;top:8px;left:50%;z-index:6;display:grid;place-items:center;
+ width:46px;height:36px;padding:0;transform:translateX(-50%);border-radius:10px;
+ background:#0c1220a6;color:#d9d4f2}
+#previewCard #lock[aria-pressed=true]{color:#1d142e;background:var(--accent)}
+#previewCard #lock svg{width:20px;height:20px}
+#previewCard #lock .closed{display:none}
+#previewCard #lock[aria-pressed=true] .closed{display:inline}
+#previewCard #lock[aria-pressed=true] .open{display:none}
+#previewCard.locked #exitWide{display:none!important}
+#previewCard:is([data-starting],.atStart) #lock{display:none}
+/* Landscape: the lock stays under the rotate button, clear of the playfield, in every state. */
+@media (orientation:landscape){
+ #previewCard #lock{top:53px;left:auto;right:9px;transform:none}
+}
+@media (orientation:landscape) and (min-height:601px) and (max-width:710px){
+ #previewCard #lock{top:57px}
+}
+@media (orientation:landscape) and (min-height:601px) and (min-width:711px){
+ #previewCard #lock{top:69px}
+}
+ #previewCard .startShell{width:90%}
+ #previewCard #top button{padding:0 5px;min-width:36px;height:38px}
+ #previewCard #modes button{min-width:48px;height:32px}
+ #previewCard #bar{padding:8px 12px 12px;grid-template-columns:minmax(0,1fr);gap:8px}
+ #previewCard #track{padding-right:77px;min-height:54px}
+ #previewCard #artist{display:block;font-size:11px}
+ #previewCard #title{font-size:15px}
+ #previewCard .metadata{gap:2px}
+ #previewCard #difficulty{height:25px}
+ #previewCard #designer{display:block;flex:1;font-size:10px}
+ #previewCard .centerTools{grid-area:2/1}
+ #previewCard .endTools{grid-area:3/1}
+ #previewCard #bar{position:relative}
+ #previewCard #library{position:absolute;right:10px;top:17px;padding:0 9px;color:var(--accent);background:#aa94ff18}
+ #previewCard .sliders{display:grid;grid-template-columns:34px 1fr 58px 1fr;align-items:center;gap:9px;width:100%}
+ #previewCard .transport{justify-content:space-between;gap:1px}
+ #previewCard .transport .stepTime{display:flex;flex-direction:column;font-size:10px;gap:2px;min-width:35px}
+ #previewCard #aheadHalf svg{order:-1}
+ #previewCard #play{width:46px;height:46px}
+ #previewCard #progress{margin-top:5px}
+ #previewCard #prefs .prefBody{padding-inline:16px}
+ #previewCard .pickHeader{padding:10px 12px;gap:6px}
+ #previewCard #folder{margin-left:auto}
+ #previewCard #refreshLibrary{margin-left:0}
+ #previewCard #picker .filters{grid-template-columns:1fr 1fr}
+ #previewCard .foldBar{justify-content:space-between}
+ #previewCard #picker .badge{width:59px}
+ #previewCard #picker .songJacket{width:42px;height:42px}
+}
+@media(max-height:510px){
+ #previewCard #stageInfo{display:none}
+ #previewCard .pickHeader{padding-block:3px}
+ #previewCard .foldBar{padding-block:1px}
+ #previewCard #picker .filters{display:flex;flex-wrap:nowrap}
+ #previewCard #picker .query{min-width:115px;flex:1.5}
+ #previewCard .pickFoot{padding-block:0}
+ #previewCard .stageScore{display:none}
+ #previewCard #stage #ring{width:100%}
+}
+@media(max-height:510px) and (min-width:600px){
+ #previewCard #bar{display:grid;grid-template-columns:1fr 48% 1fr;gap:4px;padding:5px 8px}
+ #previewCard #track{padding:0}
+ #previewCard .centerTools,#previewCard .endTools{grid-area:auto}
+ #previewCard .transport{gap:1px}
+ #previewCard #library{position:static;padding-inline:5px;font-size:12px}
+ #previewCard .sliders{grid-template-columns:38px minmax(32px,1fr);gap:1px 5px}
+ #previewCard .transport .stepTime{font-size:10px}
+ #previewCard #play{width:36px;height:36px}
+}

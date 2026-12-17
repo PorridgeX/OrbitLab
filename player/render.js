@@ -709,17 +709,17 @@ const View = (() => {
       }
     }
     const margin = (w - 546 * z) / 2;
-    if (margin > 16) {
+    if (options.decor !== false && margin > 16) {
       sideDecor(c, Math.min(0.55 * margin, 70), h / 2, h, 1);
       sideDecor(c, w - Math.min(0.55 * margin, 70), h / 2, h, -1);
     }
     c.translate(w / 2, h / 2);
     c.scale(z, z);
-    circle(c, 0, 0, 240, "#c0c3c9", 1.45);
+    circle(c, 0, 0, 240, "#c0c3c9", 3.5);
     if (options.sensors) SensorOverlay.draw(c, options.labels);
     for (let key = 1; key <= 8; key++) {
       const [x, y] = point(key, 240);
-      circle(c, x, y, 3.1, "#f3f4f5", 0, true);
+      circle(c, x, y, 6.4, "#f3f4f5", 0, true);
     }
     const hands = options.hands;
     const combo = hands?.times ?? chart.combos ?? [];
@@ -822,9 +822,10 @@ const View = (() => {
       const [note, xy, age, release, result] = fx;
       // Preserve the regular hit sparks without modifying the chart.
       const n = note.firework && fx !== newestFirework ? { ...note, firework: false } : note;
-      // Face outward from the actual hit point, including slide ends. Centre C stays upright.
+      // Face outward from the actual hit point. Centre C stays upright.
       const angle = xy[0] || xy[1] ? Math.atan2(xy[0], -xy[1]) : 0;
-      VisualEffects.impact(c,n,xy,age,size,release,angle,visual);
+      // A slide finishes without a destination burst; only the optional judge text remains.
+      if (n.kind !== "slide") VisualEffects.impact(c,n,xy,age,size,release,angle,visual);
       if (options.judgeText && !n.kind.startsWith("touch") && result<=2 && age<.31)
         grade(c,n,xy,age,result);
     }

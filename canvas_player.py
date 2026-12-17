@@ -37,6 +37,9 @@ CHANNELS = frozenset("tap judge ex hold touch touchhold slide breakslide break f
 
 
 class LocalPlayer:
+    address = ("127.0.0.1", 0)
+    decode_message = staticmethod(json.loads)
+
     def __init__(self, session, settings_path=None, *, landing=False):
         self.landing = landing
         self.recents_path = settings_path.with_name("player-recent.json") if settings_path else None
@@ -93,14 +96,14 @@ class LocalPlayer:
         self.token = "/" + secrets.token_urlsafe(24) + "/"
         self.server = serve(
             self.connect,
-            "127.0.0.1",
-            0,
+            *self.address,
             process_request=self.request,
             max_size=65536,
             compression=None,
             open_timeout=60,
         )
-        self.origin = "http://127.0.0.1:" + str(self.server.socket.getsockname()[1])
+        host, port = self.server.socket.getsockname()[:2]
+        self.origin = f"http://{host}:{port}"
         self.url = self.origin + self.token
         self.active = threading.Lock()
         self.expires = time.monotonic() + 100
@@ -134,7 +137,7 @@ class LocalPlayer:
             or AUDIO_TYPES.get(file.suffix[1:].lower())
             or mimetypes.guess_type(file.name)[0]
         )
-        body = file.read_bytes()
+        body = self.asset_bytes(name, file)
         headers = Headers(
             {
                 "Content-Type": mime or "application/octet-stream",
@@ -148,6 +151,9 @@ class LocalPlayer:
             }
         )
         return Response(200, "OK", headers, body)
+
+    def asset_bytes(self, name, file):
+        return file.read_bytes()
 
     def recent_songs(self):
         if self.recents_path:
@@ -335,7 +341,17 @@ class LocalPlayer:
                 )
             ):
                 raise ValueError("音效分项设置无效")
-        switches = {"muted", "sfx", "countIn", "rotate", "keys", "zones", "labels", "judgeText"}
+        switches = {
+            "muted",
+            "sfx",
+            "countIn",
+            "rotate",
+            "keys",
+            "zones",
+            "labels",
+            "judgeText",
+            "showRate",
+        }
         choices = {
             "skin": {"classic", "vector"},
             "effects": {"visual", "vector"},
@@ -362,6 +378,8 @@ class LocalPlayer:
             values = {**values, "countIn": self.read_settings().get("countIn", True)}
         if isinstance(values, dict) and "judgeText" not in values:
             values = {**values, "judgeText": self.read_settings().get("judgeText", False)}
+        if isinstance(values, dict) and "showRate" not in values:
+            values = {**values, "showRate": self.read_settings().get("showRate", True)}
         if isinstance(values, dict) and "effects" not in values:
             values = {**values, "effects": self.read_settings().get("effects", "visual")}
         if isinstance(values, dict) and "skin" not in values:
@@ -407,7 +425,7 @@ class LocalPlayer:
             )
             for request in ws:
                 try:
-                    msg = json.loads(request)
+                    msg = self.decode_message(request)
                     if msg["op"] == "settings":
                         result = self.save_settings(msg["values"], msg.get("previous"))
                     elif msg["op"] == "landing":

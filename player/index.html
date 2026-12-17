@@ -94,7 +94,7 @@
    <div id="keyGuide" hidden>外键　1 2 3 4 5 6 7 8<br>A　J K L ; A S D F<br>B　U I O P Q W E R<br>C　空格<br>D / E　Shift + A / B 排<br>重来　Home<br>单帧　.<br>切换模式　Tab<br>开关声音　M<br>调整流速　− / +<br>退出全屏　Esc</div>
   </div>
   <aside class="stageScore">
-   <span>达成率</span><output id="achievementValue">0.0000%</output>
+   <span id="achievementLabel">达成率</span><output id="achievementValue">0.0000%</output>
    <dl id="noteCounts"></dl><dl id="handGrades"></dl><output id="delta"></output>
   </aside>
   <div id="scanHint" hidden></div>
@@ -159,7 +159,6 @@
    <h3>声音与同步</h3>
    <label><span>开场预备拍 <small id="beatCount"></small></span><input type="checkbox" id="countIn" role="switch" checked></label>
    <label>击打音效<input type="checkbox" id="sfx" role="switch" checked></label>
-   <label>音效方案<select id="soundPack"><option value="classic">OrbitChart 经典</option><option value="majdata">Majdata</option></select></label>
    <details id="noteMix">
     <summary>Note 音量<span id="mixLevel"></span></summary>
     <div class="rangeRow"><label for="noteVolume">Note 总音量</label><output id="noteVolumeValue"></output><input type="range" id="noteVolume" min="0" max="150" value="100"></div>
@@ -177,8 +176,7 @@
    <label>音符大小<select id="size"></select></label>
    <label>星头旋转<input type="checkbox" id="rotate" role="switch" checked></label>
    <h3>画面</h3>
-   <label>音符皮肤<select id="skin"><option value="classic">经典</option><option value="vector">OrbitChart 原绘</option></select></label>
-   <label>命中特效<select id="effects"><option value="visual">Visual Maimai</option><option value="vector">OrbitChart 原绘</option></select></label>
+   <label>显示达成率<input type="checkbox" id="showRate" role="switch" checked></label>
    <label>判定文字<input type="checkbox" id="judgeText" role="switch"></label>
    <p id="gpuName" hidden></p>
    <div class="rangeRow"><label for="brightness">曲绘亮度</label><output id="brightnessValue"></output><input id="brightness" type="range" min="0" max="100" value="15"></div>

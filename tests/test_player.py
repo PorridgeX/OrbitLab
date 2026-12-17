@@ -427,23 +427,24 @@ class PlayerTests(unittest.TestCase):
                     browser.close()
 
     def check_dense_effects(self, page):
-        # Each hit should keep one firework and both layers of the same BREAK.
+        # Each attack keeps one firework, both BREAK layers and one EX judgement.
         levels = page.evaluate("""async () => {
             const ctx = new OfflineAudioContext(1, 8000, 16000);
             const mixer = new OrbitHits.Mixer(ctx);
             await mixer.ready;
             const clip = ctx.createBuffer(1, 8000, 16000);
             clip.getChannelData(0).fill(.1);
-            const layers = ['touch_hanabi','break_judge_classic','break_cheer_classic'];
+            const layers = ['touch_hanabi','break_judge_classic','break_cheer_classic','judge_ex_classic'];
             for (const name of layers) mixer.bank[name] = clip;
-            const notes = [.1, .13, .16].flatMap(t => [
-                {kind:'touch', t, end:t, firework:true}, {kind:'tap', t, end:t, br:true}
+            const notes = [.1, .13, .16].flatMap((t,i) => [
+                {kind:'touch', t, end:t, firework:true}, {kind:'tap', t, end:t, br:true},
+                {kind:['tap','star','hold'][i], t, end:i===2 ? .4 : t, ex:true}
             ]);
             mixer.start(OrbitHits.score(notes).filter(e => layers.includes(e.name)), 0, 0, true);
             const data = (await ctx.startRendering()).getChannelData(0);
             return [1800, 2300, 2800, 7000].map(i => data[i]);
         }""")
-        self.assertAlmostEqual(levels[0], 0.1 * (0.7 + 0.48 + 0.53) * 0.85**1.3, places=5)
+        self.assertAlmostEqual(levels[0], 0.1 * (0.7 + 0.48 + 0.53 + 0.4) * 0.85**1.3, places=5)
         self.assertEqual(levels, [levels[0]] * 4)
         bursts = page.evaluate("""async () => {
             const canvas = document.createElement('canvas');
@@ -517,6 +518,43 @@ class PlayerTests(unittest.TestCase):
         self.assertTrue(result["moving"])
         self.assertEqual(result["counts"], [19, 16, 16, 16, 12, 12, 7, 7, 4, 4, 0, 0, 19])
 
+    def check_slide_finish(self, page):
+        score = payload(Env(parse("(120){4}1-5[8],E")))
+        for style in ("visual", "vector"):
+            with self.subTest(style=style):
+                result = page.evaluate(
+                    """async ([data, style]) => {
+                        await VisualEffects.ready;
+                        const score = View.prepare(data);
+                        const slide = score.notes.find(n => n.kind === "slide");
+                        const star = score.notes.find(n => n.kind === "star");
+                        const canvas = document.createElement("canvas");
+                        canvas.getContext("2d", {willReadFrequently: true});
+                        const at = score.notes.map(n => n === slide ? slide.end : n.t);
+                        const hands = {
+                            grades: score.notes.map(() => 0), judged: at, scoreTimes: at,
+                            directions: score.notes.map(() => 0), tracks: [], times: [], combos: [],
+                            progress: score.notes.map(n =>
+                                n.kind === "slide" ? score.paths[n.shapes[0]].map(() => []) : null)
+                        };
+                        const kinds = [];
+                        const impact = VisualEffects.impact;
+                        VisualEffects.impact = function(c, n, ...rest) {
+                            kinds.push(n.kind);
+                            return impact.call(this, c, n, ...rest);
+                        };
+                        const options = {center: "off", effects: style, viewport: {width: 400, height: 400}};
+                        try {
+                            View.render(canvas, score, slide.end + .05, 8, 1, 7.5, {...options, hands});
+                            const end = kinds.length;
+                            View.render(canvas, score, star.t + .05, 8, 1, 7.5, {...options, hands});
+                            return [kinds.slice(0, end), kinds.slice(end)];
+                        } finally { VisualEffects.impact = impact; }
+                    }""",
+                    [json.loads(json.dumps(score)), style],
+                )
+                self.assertEqual(result, [[], ["star"]])
+
     def check_touch_layer(self, page):
         # Compare an overlap against the same scene with the touch drawn last.
         for skin in ("classic", "vector"):
@@ -578,6 +616,49 @@ class PlayerTests(unittest.TestCase):
                 )
                 self.assertTrue(all(result.values()), result)
 
+    def check_ex_glow(self, page):
+        # EX halos used to be white sprites; they must carry the note colour.
+        # Only EX faces lose the baked black shadow; plain notes keep it.
+        result = page.evaluate(
+            """async () => {
+                await NoteSkin.ready;
+                const kinds = {
+                    tap: {kind:"tap", key:1, t:1, hs:1, ex:true},
+                    each: {kind:"tap", key:1, t:1, hs:1, ex:true, each:true},
+                    br: {kind:"tap", key:1, t:1, hs:1, ex:true, br:true},
+                    plain: {kind:"tap", key:1, t:1, hs:1},
+                };
+                const out = {};
+                for (const [label, n] of Object.entries(kinds)) {
+                    const canvas = document.createElement("canvas");
+                    canvas.width = canvas.height = 140;
+                    const ctx = canvas.getContext("2d", {willReadFrequently: true});
+                    ctx.translate(70, 70);
+                    NoteSkin.note(ctx, n, 0, 50, 8, 1, false, {r:0, scale:1});
+                    const data = ctx.getImageData(0, 0, 140, 140).data;
+                    let r = 0, g = 0, b = 0, count = 0, dark = 0;
+                    for (let y = 0; y < 140; y++) for (let x = 0; x < 140; x++) {
+                        const d = Math.hypot(x - 70, y - 70);
+                        const i = (y * 140 + x) * 4;
+                        if (data[i + 3] < 30) continue;
+                        if (d >= 18 && d < 32 && Math.max(data[i], data[i+1], data[i+2]) < 80) dark++;
+                        if (d < 29 || d >= 30.5) continue;
+                        r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+                    }
+                    out[label] = {color: count ? [r / count, g / count, b / count] : null, dark};
+                }
+                return out;
+            }"""
+        )
+        for label in ("tap", "each", "br"):
+            self.assertIsNotNone(result[label]["color"], label)
+            self.assertEqual(result[label]["dark"], 0, label)
+        self.assertGreater(result["plain"]["dark"], 20)
+        tap, each, br = (result[k]["color"] for k in ("tap", "each", "br"))
+        self.assertGreater(tap[0], tap[1] + 40, tap)
+        self.assertGreater(each[1], each[2] + 40, each)
+        self.assertGreater(br[0], br[2] + 40, br)
+
     def check_hold_feedback(self, page):
         # Compare rendered frames at the same impact age, including manual releases.
         for style in ("visual", "vector"):
@@ -634,8 +715,10 @@ class PlayerTests(unittest.TestCase):
                 ready.wait_for(state="attached", timeout=10000)
                 self.assertTrue(page.evaluate("time === chart.start && time < chart.beats[0]"))
                 self.check_slide_sections(page)
+                self.check_slide_finish(page)
                 self.check_dense_effects(page)
                 self.check_hold_feedback(page)
+                self.check_ex_glow(page)
                 self.check_touch_layer(page)
                 self.check_touch_feedback(page)
                 ev = page.evaluate
@@ -659,6 +742,13 @@ class PlayerTests(unittest.TestCase):
                 page.click("#normalSpeed")
                 self.assertEqual(ev("playRate"), 1)
                 page.click("#settings")
+                self.assertEqual(
+                    ev("[!!$('showRate'),!$('skin'),!$('effects'),!$('soundPack')]"),
+                    [True, True, True, True],
+                )
+                page.uncheck("#showRate")
+                self.assertTrue(ev("$('achievementValue').hidden && $('achievementLabel').hidden"))
+                page.check("#showRate")
                 self.assertFalse(page.is_visible("#noteVolume"))
                 page.click("#noteMix summary")
                 self.assertTrue(page.is_visible("#noteVolume"))
